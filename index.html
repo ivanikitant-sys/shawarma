@@ -299,7 +299,6 @@
     <div class="hud-pill" id="coins-pill">💰 <span id="hud-coins">0</span></div>
   </div>
 
-  <!-- Стартовый экран -->
   <div id="start-screen" class="overlay" style="justify-content: center;">
     <div class="neon-title">Ночной<br>Шаурма-Экспресс</div>
     <div class="neon-sub" id="welcome-user">Смена 60 секунд • Готовь и зарабатывай!</div>
@@ -315,7 +314,6 @@
     <button type="button" class="btn-main" id="start-btn">Начать смену</button>
   </div>
 
-  <!-- Экран итогов дня и магазина -->
   <div id="shop-screen" class="overlay hidden">
     <div class="neon-title" style="font-size: 28px;">Смена завершена!</div>
     <div class="neon-sub" id="shop-balance-text">Баланс: 💰 0</div>
@@ -334,7 +332,6 @@
     <button type="button" class="btn-main" id="next-day-btn">Следующий день</button>
   </div>
 
-  <!-- Оверлей загрузки/рекламы -->
   <div id="ad-overlay" class="overlay hidden">
     <div class="spinner"></div>
     <h3 id="ad-title" style="color: #ffd740; margin-bottom: 6px;">Загрузка...</h3>
@@ -344,11 +341,10 @@
   <canvas id="gameCanvas"></canvas>
 
   <script>
-    // ==================== НАСТРОЙКИ ADSGRAM ====================
     const CONFIG = {
       BOT_USERNAME: 'shawarma_night_bot',
-      ADSGRAM_REWARD_BLOCK_ID: '64881',     // Впишите ваш ID блока Rewarded внутрь кавычек
-      ADSGRAM_INTERSTITIAL_ID: 'int-64882'      // Впишите ваш ID блока Interstitial внутрь кавычек
+      ADSGRAM_REWARD_BLOCK_ID: '64881',
+      ADSGRAM_INTERSTITIAL_ID: 'int-64882'
     };
 
     const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
@@ -360,24 +356,24 @@
         if (tg.setBackgroundColor) tg.setBackgroundColor('#0d091f');
         const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
         if (user && user.first_name) {
-          document.getElementById('welcome-user').textContent = `Привет, ${user.first_name}! Смена 60 сек`;
+          document.getElementById('welcome-user').textContent = 'Привет, ' + user.first_name + '! Смена 60 сек';
         }
       } catch (e) {}
     }
 
-    function haptic(type = 'light') {
-try {
-if (tg && tg.HapticFeedback) {
-if (type === 'error' || type === 'success') tg.HapticFeedback.notificationOccurred(type);
-else tg.HapticFeedback.impactOccurred(type);
-}
-} catch (e) {}
-}
-// ==================== РЕКЛАМА ====================
+    function haptic(type) {
+      try {
+        if (tg && tg.HapticFeedback) {
+          if (type === 'error' || type === 'success') tg.HapticFeedback.notificationOccurred(type);
+          else tg.HapticFeedback.impactOccurred(type || 'light');
+        }
+      } catch (e) {}
+    }
+
 const AdManager = {
 rewardController: null,
 interstitialController: null,
-init() {
+init: function() {
 try {
 if (window.Adsgram) {
 if (CONFIG.ADSGRAM_REWARD_BLOCK_ID) {
@@ -389,45 +385,44 @@ this.interstitialController = window.Adsgram.init({ blockId: String(CONFIG.ADSGR
 }
 } catch (e) {}
 },
-showRewarded(onRewarded) {
+showRewarded: function(onRewarded) {
 if (this.rewardController) {
-this.rewardController.show().then((res) => {
+this.rewardController.show().then(function(res) {
 if (res && res.done) onRewarded();
-}).catch(() => {
+}).catch(function() {
 if (tg) tg.showAlert('Реклама пока не загрузилась, попробуйте через минуту.');
 });
 } else {
-this._showMockOverlay('Тестовый просмотр рекламы...', () => onRewarded());
+this._showMockOverlay('Тестовый просмотр рекламы...', onRewarded);
 }
 },
-showInterstitial(onClosed) {
+showInterstitial: function(onClosed) {
 if (this.interstitialController) {
-this.interstitialController.show().finally(() => onClosed());
+this.interstitialController.show().finally(function() { onClosed(); });
 } else {
-this._showMockOverlay('Рекламная пауза...', () => onClosed());
+this._showMockOverlay('Рекламная пауза...', onClosed);
 }
 },
-_showMockOverlay(title, cb) {
+_showMockOverlay: function(title, cb) {
 const ov = document.getElementById('ad-overlay');
 document.getElementById('ad-title').textContent = title;
 document.getElementById('ad-desc').textContent = 'Награда начислится через пару секунд...';
 ov.classList.remove('hidden');
-setTimeout(() => {
+setTimeout(function() {
 ov.classList.add('hidden');
 cb();
 }, 1500);
 }
 };
 AdManager.init();
-// ==================== РЕФЕРАЛЫ ====================
 function inviteFriend() {
 const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 'guest';
-const shareUrl = https://t.me{CONFIG.BOT_USERNAME}?start=ref_${userId};
+const shareUrl = 't.me' + CONFIG.BOT_USERNAME + '?start=ref_' + userId;
 const text = encodeURIComponent('🌯 Зацени «Ночной Шаурма-Экспресс»! Сможешь выдержать ночную смену?');
 if (tg) {
-tg.openTelegramLink(https://t.me{encodeURIComponent(shareUrl)}&text=${text});
+tg.openTelegramLink('t.me' + encodeURIComponent(shareUrl) + '&text=' + text);
 } else {
-window.open(https://t.me{encodeURIComponent(shareUrl)}&text=${text}, '_blank');
+window.open('t.me' + encodeURIComponent(shareUrl) + '&text=' + text, '_blank');
 }
 if (!sessionStorage.getItem('ref_bonus_claimed')) {
 sessionStorage.setItem('ref_bonus_claimed', '1');
@@ -440,7 +435,6 @@ if (tg) tg.showAlert('Бонус +300 💰 за приглашение друг�
 }
 document.getElementById('invite-start-btn').addEventListener('click', inviteFriend);
 document.getElementById('invite-shop-btn').addEventListener('click', inviteFriend);
-// ==================== ЗВУК ====================
 let audioCtx = null;
 function initAudio() {
 try {
@@ -448,16 +442,16 @@ if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)
 if (audioCtx.state === 'suspended') audioCtx.resume();
 } catch (e) {}
 }
-function playTone(type, f1, f2, dur, vol = 0.2, delay = 0) {
+function playTone(type, f1, f2, dur, vol, delay) {
 if (!audioCtx) return;
 try {
-const now = audioCtx.currentTime + delay;
+const now = audioCtx.currentTime + (delay || 0);
 const osc = audioCtx.createOscillator();
 const gain = audioCtx.createGain();
 osc.type = type;
 osc.frequency.setValueAtTime(f1, now);
 if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
-gain.gain.setValueAtTime(vol, now);
+gain.gain.setValueAtTime(vol || 0.2, now);
 gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 osc.connect(gain);
 gain.connect(audioCtx.destination);
@@ -465,14 +459,16 @@ osc.start(now);
 osc.stop(now + dur);
 } catch (e) {}
 }
-const playPlopSound = () => playTone('sine', 240, 520, 0.1, 0.25);
-const playTrashSound = () => playTone('triangle', 320, 110, 0.14, 0.2);
-const playErrorSound = () => playTone('sawtooth', 150, 95, 0.25, 0.25);
-const playTickSound = () => playTone('sine', 880, null, 0.05, 0.12);
-const playCoinSound = () => {
-[587.33, 880, 1174.66].forEach((f, i) => playTone('sine', f, null, 0.22, 0.2, i * 0.07));
-};
-// ==================== СОХРАНЕНИЯ И ДАННЫЕ ====================
+function playPlopSound() { playTone('sine', 240, 520, 0.1, 0.25, 0); }
+function playTrashSound() { playTone('triangle', 320, 110, 0.14, 0.2, 0); }
+function playErrorSound() { playTone('sawtooth', 150, 95, 0.25, 0.25, 0); }
+function playTickSound() { playTone('sine', 880, null, 0.05, 0.12, 0); }
+function playCoinSound() {
+const notes = new Array(587.33, 880, 1174.66);
+for (let i = 0; i < notes.length; i++) {
+playTone('sine', notes[i], null, 0.22, 0.2, i * 0.07);
+}
+}
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const hudDay = document.getElementById('day-pill');
@@ -487,7 +483,7 @@ const doubleRewardBtn = document.getElementById('double-reward-btn');
 const shopGrid = document.getElementById('shop-grid');
 const nextDayBtn = document.getElementById('next-day-btn');
 const startBtn = document.getElementById('start-btn');
-const INGREDIENTS = [
+const INGREDIENTS = new Array(
 { id: 'lavash', emoji: '🫓', name: 'Лаваш' },
 { id: 'meat', emoji: '🥩', name: 'Мясо' },
 { id: 'tomato', emoji: '🍅', name: 'Помидор' },
@@ -495,12 +491,12 @@ const INGREDIENTS = [
 { id: 'cheese', emoji: '🧀', name: 'Сыр' },
 { id: 'sauce', emoji: '🧴', name: 'Соус' },
 { id: 'chili', emoji: '🌶️', name: 'Перец' }
-];
-const TRASH_ITEMS = [
+);
+const TRASH_ITEMS = new Array(
 { id: 'coal', emoji: '🪨', name: 'Уголь' },
 { id: 'bug', emoji: '🪲', name: 'Жук' }
-];
-const CUSTOMERS = [
+);
+const CUSTOMERS = new Array(
 { emoji: '🚕', title: 'Ночной таксист' },
 { emoji: '🎧', title: 'Геймер' },
 { emoji: '🎓', title: 'Студент на сессии' },
@@ -508,13 +504,13 @@ const CUSTOMERS = [
 { emoji: '🎸', title: 'Уличный музыкант' },
 { emoji: '👩‍💻', title: 'Программист' },
 { emoji: '🛹', title: 'Скейтер' }
-];
-const UPGRADE_DEFS = [
+);
+const UPGRADE_DEFS = new Array(
 { id: 'sign', name: '✨ Уютная вывеска', desc: '+15% к чаевым за уровень', baseCost: 60, costMult: 1.6, maxLevel: 10 },
 { id: 'patience', name: '⏳ Терпеливый сервис', desc: 'Клиенты ждут дольше', baseCost: 75, costMult: 1.65, maxLevel: 8 },
 { id: 'conveyor', name: '🧹 Умный конвейер', desc: 'Меньше мусора на ленте', baseCost: 80, costMult: 1.7, maxLevel: 6 },
 { id: 'autoLavash', name: '⚡ Турбо-сборка', desc: 'Лаваш сразу на столе', baseCost: 150, costMult: 1, maxLevel: 1 }
-];
+);
 let saveData = {
 coins: 0,
 day: 1,
@@ -522,14 +518,19 @@ upgrades: { sign: 0, patience: 0, conveyor: 0, autoLavash: 0 }
 };
 try {
 const saved = JSON.parse(localStorage.getItem('shawarma_express_tg_v2'));
-if (saved) saveData = { ...saveData, ...saved, upgrades: { ...saveData.upgrades, ...(saved.upgrades || {}) } };
+if (saved) {
+saveData.coins = saved.coins || 0;
+saveData.day = saved.day || 1;
+if (saved.upgrades) {
+saveData.upgrades = Object.assign(saveData.upgrades, saved.upgrades);
+}
+}
 } catch (e) {}
 function saveProgress() {
 try {
 localStorage.setItem('shawarma_express_tg_v2', JSON.stringify(saveData));
 } catch (e) {}
 }
-// ==================== ГЕОМЕТРИЯ ЭКРАНА ====================
 let width = 0, height = 0, dpr = 1;
 let customerZoneY = 0;
 let tableRect = { x: 0, y: 0, w: 0, h: 0 };
@@ -550,17 +551,19 @@ beltRect = { x: 0, y: height - beltH - 18, w: width, h: beltH };
 }
 window.addEventListener('resize', resize);
 resize();
-// ==================== ИГРОВОЙ ПРОЦЕСС ====================
 let gameState = 'MENU';
 let shiftTimer = 60, lastTickSecond = 11;
 let dayEarned = 0, dayServed = 0, comboStreak = 0, rewardDoubled = false;
 let currentCustomer = null;
-let assembledIngredients = [], beltItems = [], flyingItems = [], floatingTexts = [];
+let assembledIngredients = new Array();
+let beltItems = new Array();
+let flyingItems = new Array();
+let floatingTexts = new Array();
 let beltOffset = 0, beltSpawnTimer = 0, shakeTime = 0, tableFlashColor = null, tableFlashAlpha = 0;
 function updateHud() {
-hudDay.textContent = День ${saveData.day};
+hudDay.textContent = 'День ' + saveData.day;
 const sec = Math.ceil(shiftTimer);
-hudTimer.textContent = ⏱ ${sec};
+hudTimer.textContent = '⏱ ' + sec;
 hudTimer.classList.toggle('urgent', sec <= 10 && gameState === 'PLAYING');
 hudCoins.textContent = saveData.coins;
 }
@@ -569,21 +572,21 @@ const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
 const extraCount = saveData.day === 1 ? 1 + Math.floor(Math.random() * 2)
 : saveData.day <= 3 ? 2 + Math.floor(Math.random() * 2)
 : 2 + Math.floor(Math.random() * 3);
-const order = ['lavash'];
-const fillings = INGREDIENTS.filter(i => i.id !== 'lavash');
+const order = new Array('lavash');
+const fillings = INGREDIENTS.filter(function(i) { return i.id !== 'lavash'; });
 for (let i = 0; i < extraCount; i++) {
 order.push(fillings[Math.floor(Math.random() * fillings.length)].id);
 }
 const maxPatience = (22 + order.length * 3.5) * (1 + saveData.upgrades.patience * 0.14) * Math.max(0.65, 1 - (saveData.day - 1) * 0.04);
-currentCustomer = { emoji: cust.emoji, title: cust.title, order, patience: maxPatience, maxPatience, enterAnim: 0 };
-assembledIngredients = saveData.upgrades.autoLavash > 0 ? ['lavash'] : [];
+currentCustomer = { emoji: cust.emoji, title: cust.title, order: order, patience: maxPatience, maxPatience: maxPatience, enterAnim: 0 };
+assembledIngredients = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
 }
 function getNeededIngredientIds() {
-if (!currentCustomer) return [];
+if (!currentCustomer) return new Array();
 const counts = {};
-currentCustomer.order.forEach(id => counts[id] = (counts[id] || 0) + 1);
-assembledIngredients.forEach(id => { if (counts[id]) counts[id]--; });
-const needed = [];
+currentCustomer.order.forEach(function(id) { counts[id] = (counts[id] || 0) + 1; });
+assembledIngredients.forEach(function(id) { if (counts[id]) counts[id]--; });
+const needed = new Array();
 for (const id in counts) {
 for (let i = 0; i < counts[id]; i++) needed.push(id);
 }
@@ -595,9 +598,10 @@ return currentCustomer && assembledIngredients.length === currentCustomer.order.
 function hasWrongIngredient() {
 if (!currentCustomer) return false;
 const orderCounts = {};
-currentCustomer.order.forEach(id => orderCounts[id] = (orderCounts[id] || 0) + 1);
+currentCustomer.order.forEach(function(id) { orderCounts[id] = (orderCounts[id] || 0) + 1; });
 const assembledCounts = {};
-for (const id of assembledIngredients) {
+for (let i = 0; i < assembledIngredients.length; i++) {
+const id = assembledIngredients[i];
 assembledCounts[id] = (assembledCounts[id] || 0) + 1;
 if (!orderCounts[id] || assembledCounts[id] > orderCounts[id]) return true;
 }
@@ -613,35 +617,35 @@ itemData = TRASH_ITEMS[Math.floor(Math.random() * TRASH_ITEMS.length)];
 const needed = getNeededIngredientIds();
 if (needed.length > 0 && Math.random() < 0.62) {
 const pickId = needed[Math.floor(Math.random() * needed.length)];
-itemData = INGREDIENTS.find(i => i.id === pickId);
+itemData = INGREDIENTS.find(function(i) { return i.id === pickId; });
 } else {
 itemData = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)];
 }
 }
 beltItems.push({
 x: -45, y: beltRect.y + beltRect.h * 0.5, radius: 34,
-id: itemData.id, emoji: itemData.emoji, isTrash
+id: itemData.id, emoji: itemData.emoji, isTrash: isTrash
 });
 }
-// ==================== СВАЙПЫ ====================
 let activeTouch = null;
 function getPointerPos(e) {
 if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
 return { x: e.clientX, y: e.clientY };
 }
-canvas.addEventListener('pointerdown', (e) => {
+canvas.addEventListener('pointerdown', function(e) {
 if (gameState !== 'PLAYING') return;
 const pos = getPointerPos(e);
 let hitBeltItem = null, minDist = 65;
-for (const item of beltItems) {
+for (let i = 0; i < beltItems.length; i++) {
+const item = beltItems[i];
 const d = Math.hypot(pos.x - item.x, pos.y - item.y);
 if (d < minDist) { minDist = d; hitBeltItem = item; }
 }
 const onTable = pos.x >= tableRect.x - 20 && pos.x <= tableRect.x + tableRect.w + 20 &&
 pos.y >= tableRect.y - 30 && pos.y <= tableRect.y + tableRect.h + 30;
-activeTouch = { startX: pos.x, startY: pos.y, beltItem: hitBeltItem, onTable, handled: false };
+activeTouch = { startX: pos.x, startY: pos.y, beltItem: hitBeltItem, onTable: onTable, handled: false };
 });
-canvas.addEventListener('pointermove', (e) => {
+canvas.addEventListener('pointermove', function(e) {
 if (!activeTouch || activeTouch.handled || gameState !== 'PLAYING') return;
 const pos = getPointerPos(e);
 const dx = pos.x - activeTouch.startX, dy = pos.y - activeTouch.startY;
@@ -666,15 +670,15 @@ if (isVertical && dy < -30) { activeTouch.handled = true; tryServeShawarma(); }
 else if (!isVertical && Math.abs(dx) > 35) { activeTouch.handled = true; trashTableOrder(); }
 }
 });
-window.addEventListener('pointerup', () => activeTouch = null);
-window.addEventListener('pointercancel', () => activeTouch = null);
+window.addEventListener('pointerup', function() { activeTouch = null; });
+window.addEventListener('pointercancel', function() { activeTouch = null; });
 function sendIngredientToTable(item) {
 const tx = tableRect.x + tableRect.w * 0.5, ty = tableRect.y + tableRect.h * 0.52;
-flyingItems.push({ x: item.x, y: item.y, tx, ty, emoji: item.emoji, progress: 0 });
+flyingItems.push({ x: item.x, y: item.y, tx: tx, ty: ty, emoji: item.emoji, progress: 0 });
 if (item.isTrash) {
 playErrorSound(); haptic('error');
 shakeTime = 0.35; tableFlashColor = '#ff1744'; tableFlashAlpha = 0.55; comboStreak = 0;
-assembledIngredients = saveData.upgrades.autoLavash > 0 ? ['lavash'] : [];
+assembledIngredients = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
 addFloatingText(tx, ty - 20, 'Фу! Мусор в заказе!', '#ff5252');
 return;
 }
@@ -703,7 +707,7 @@ if (assembledIngredients.length === 0) return;
 playTrashSound(); haptic('medium');
 const cx = tableRect.x + tableRect.w * 0.5, cy = tableRect.y + tableRect.h * 0.5;
 flyingItems.push({ x: cx, y: cy, tx: width + 50, ty: cy, emoji: '🗑️', progress: 0 });
-assembledIngredients = saveData.upgrades.autoLavash > 0 ? ['lavash'] : [];
+assembledIngredients = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
 comboStreak = 0;
 addFloatingText(cx, cy - 20, 'Стол очищен', '#b0bec5');
 }
@@ -723,19 +727,22 @@ const tips = Math.round(baseReward * 0.5 * (currentCustomer.patience / currentCu
 const comboBonus = comboStreak >= 2 ? comboStreak * 3 : 0;
 const total = baseReward + tips + comboBonus;
 saveData.coins += total; dayEarned += total; updateHud();
-addFloatingText(width * 0.5, customerZoneY - 20, +${total} 💰${comboStreak >= 2 ?  (x${comboStreak}!) : ''}, '#ffd740');
+const bonusStr = comboStreak >= 2 ? ' (x' + comboStreak + '!)' : '';
+addFloatingText(width * 0.5, customerZoneY - 20, '+' + total + ' 💰' + bonusStr, '#ffd740');
 spawnCustomer();
 }
 function addFloatingText(x, y, text, color) {
-floatingTexts.push({ x: Math.min(Math.max(x, 85), width - 85), y, text, color, life: 1.0 });
+floatingTexts.push({ x: Math.min(Math.max(x, 85), width - 85), y: y, text: text, color: color, life: 1.0 });
 }
-// ==================== МАГАЗИН И СМЕНА ====================
 function startShift() {
 initAudio();
 gameState = 'PLAYING';
 shiftTimer = 60; lastTickSecond = 11;
 dayEarned = 0; dayServed = 0; comboStreak = 0; rewardDoubled = false;
-beltItems = []; flyingItems = []; floatingTexts = []; beltSpawnTimer = 0.2;
+beltItems = new Array();
+flyingItems = new Array();
+floatingTexts = new Array();
+beltSpawnTimer = 0.2;
 spawnCustomer(); updateHud();
 startScreen.classList.add('hidden');
 shopScreen.classList.add('hidden');
@@ -743,31 +750,31 @@ shopScreen.classList.add('hidden');
 function endShift() {
 gameState = 'SHOP';
 saveProgress();
-dayEarnedEl.textContent = 💰 ${dayEarned};
+dayEarnedEl.textContent = '💰 ' + dayEarned;
 dayServedEl.textContent = dayServed;
 doubleRewardBtn.disabled = dayEarned <= 0;
-doubleRewardBtn.textContent = dayEarned > 0 ? 🎬 Удвоить выручку (+${dayEarned} 💰) : '🎬 Удвоить выручку (За рекламу)';
+doubleRewardBtn.textContent = dayEarned > 0 ? '🎬 Удвоить выручку (+' + dayEarned + ' 💰)' : '🎬 Удвоить выручку (За рекламу)';
 renderShop();
 shopScreen.classList.remove('hidden');
 }
 function renderShop() {
-shopBalanceText.textContent = Баланс: 💰 ${saveData.coins};
+shopBalanceText.textContent = 'Баланс: 💰 ' + saveData.coins;
 shopGrid.innerHTML = '';
-UPGRADE_DEFS.forEach(upg => {
+UPGRADE_DEFS.forEach(function(upg) {
 const lvl = saveData.upgrades[upg.id] || 0;
 const isMax = lvl >= upg.maxLevel;
 const cost = Math.round(upg.baseCost * Math.pow(upg.costMult, lvl));
 const card = document.createElement('div');
 card.className = 'shop-item';
-card.innerHTML = <div class="shop-info"><h4>${upg.name} (Ур. ${lvl}/${upg.maxLevel})</h4><p>${upg.desc}</p></div>;
+card.innerHTML = '' + upg.name + ' (Ур. ' + lvl + '/' + upg.maxLevel + ')' + upg.desc + '';
 const btn = document.createElement('button');
 btn.className = 'buy-btn';
 if (isMax) {
 btn.textContent = 'МАКС'; btn.disabled = true;
 } else {
-btn.textContent = 💰 ${cost};
+btn.textContent = '💰 ' + cost;
 btn.disabled = saveData.coins < cost;
-btn.onclick = () => {
+btn.onclick = function() {
 if (saveData.coins >= cost) {
 saveData.coins -= cost;
 saveData.upgrades[upg.id] = lvl + 1;
@@ -780,27 +787,26 @@ card.appendChild(btn);
 shopGrid.appendChild(card);
 });
 }
-doubleRewardBtn.addEventListener('click', () => {
+doubleRewardBtn.addEventListener('click', function() {
 if (rewardDoubled || dayEarned <= 0) return;
-AdManager.showRewarded(() => {
+AdManager.showRewarded(function() {
 rewardDoubled = true;
 saveData.coins += dayEarned;
 dayEarned *= 2;
 saveProgress(); playCoinSound(); haptic('success');
-dayEarnedEl.textContent = 💰 ${dayEarned} (x2!);
+dayEarnedEl.textContent = '💰 ' + dayEarned + ' (x2!)';
 doubleRewardBtn.disabled = true;
 doubleRewardBtn.textContent = '✔ Выручка удвоена!';
 updateHud(); renderShop();
 });
 });
-nextDayBtn.addEventListener('click', () => {
+nextDayBtn.addEventListener('click', function() {
 saveData.day++;
 saveProgress();
-if (saveData.day % 3 === 0) AdManager.showInterstitial(() => startShift());
+if (saveData.day % 3 === 0) AdManager.showInterstitial(startShift);
 else startShift();
 });
 startBtn.addEventListener('click', startShift);
-// ==================== ЦИКЛ И РЕНДЕР ====================
 let lastTime = performance.now();
 function update(dt) {
 if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
@@ -825,7 +831,7 @@ spawnCustomer();
 const beltSpeed = 115 + (saveData.day - 1) * 16;
 beltOffset = (beltOffset + beltSpeed * dt) % 40;
 beltSpawnTimer -= dt;
-if (beltSpawnTimer <= 0 && !beltItems.some(it => it.x < 55)) {
+if (beltSpawnTimer <= 0 && !beltItems.some(function(it) { return it.x < 55; })) {
 spawnBeltItem();
 beltSpawnTimer = Math.max(0.65, 1.35 - (saveData.day - 1) * 0.08);
 }
@@ -884,11 +890,11 @@ ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
 drawRoundRect(bubbleX, bubbleY + bubbleH + 6, bubbleW, 8, 4); ctx.fill();
 ctx.fillStyle = ratio > 0.5 ? '#00e676' : ratio > 0.25 ? '#ffea00' : '#ff1744';
 drawRoundRect(bubbleX, bubbleY + bubbleH + 6, bubbleW * ratio, 8, 4); ctx.fill();
-const tempAssembled = [...assembledIngredients];
+const tempAssembled = assembledIngredients.slice();
 const slotW = bubbleW / currentCustomer.order.length;
 ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-currentCustomer.order.forEach((ingId, idx) => {
-const ing = INGREDIENTS.find(i => i.id === ingId);
+currentCustomer.order.forEach(function(ingId, idx) {
+const ing = INGREDIENTS.find(function(i) { return i.id === ingId; });
 const ix = bubbleX + slotW * (idx + 0.5), iy = bubbleY + bubbleH * 0.52;
 const foundIdx = tempAssembled.indexOf(ingId);
 if (foundIdx !== -1) {
@@ -930,8 +936,8 @@ ctx.fillText('СВАЙП ВВЕРХ ОТДАТЬ ⬆️', centerX, tableRect.y +
 const spacing = Math.min(44, (boardW - 40) / Math.max(1, assembledIngredients.length));
 const startX = centerX - ((assembledIngredients.length - 1) * spacing) / 2;
 ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-assembledIngredients.forEach((id, idx) => {
-const ing = INGREDIENTS.find(i => i.id === id);
+assembledIngredients.forEach(function(id, idx) {
+const ing = INGREDIENTS.find(function(i) { return i.id === id; });
 ctx.fillText(ing.emoji, startX + idx * spacing, centerY);
 });
 }
@@ -946,20 +952,23 @@ for (let x = -40 + beltOffset; x < width + 40; x += 40) {
 ctx.beginPath(); ctx.moveTo(x, beltRect.y + 6); ctx.lineTo(x + 16, beltRect.y + beltRect.h / 2); ctx.lineTo(x, beltRect.y + beltRect.h - 6); ctx.stroke();
 }
 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-for (const item of beltItems) {
+for (let i = 0; i < beltItems.length; i++) {
+const item = beltItems[i];
 ctx.fillStyle = item.isTrash ? 'rgba(255, 23, 68, 0.25)' : 'rgba(255, 255, 255, 0.1)';
 ctx.beginPath(); ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2); ctx.fill();
 ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
 ctx.fillText(item.emoji, item.x, item.y + 2);
 }
 ctx.restore();
-for (const f of flyingItems) {
+for (let i = 0; i < flyingItems.length; i++) {
+const f = flyingItems[i];
 const t = f.progress;
 ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
 ctx.fillText(f.emoji, f.x + (f.tx - f.x) * t, f.y + (f.ty - f.y) * t - Math.sin(t * Math.PI) * 45);
 }
-for (const ft of floatingTexts) {
+for (let i = 0; i < floatingTexts.length; i++) {
+const ft = floatingTexts[i];
 ctx.save(); ctx.globalAlpha = Math.min(1, ft.life * 1.5);
 ctx.font = '900 18px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
 ctx.strokeStyle = '#090517'; ctx.lineWidth = 4; ctx.strokeText(ft.text, ft.x, ft.y);
