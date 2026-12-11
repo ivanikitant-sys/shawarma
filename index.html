@@ -4,295 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ночной Шаурма-Экспресс</title>
-  <script src="https://telegram.org"></script>
-  <script src="https://adsgram.ai"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0d091f;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: #fff;
-      touch-action: none;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
-    #hud {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 5;
-      background: linear-gradient(180deg, rgba(10, 6, 26, 0.85) 0%, rgba(10, 6, 26, 0) 100%);
-    }
-
-    .hud-pill {
-      background: rgba(25, 18, 54, 0.85);
-      border: 1.5px solid rgba(255, 193, 7, 0.4);
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-weight: 800;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    #timer-pill {
-      border-color: rgba(0, 229, 255, 0.5);
-      color: #00e5ff;
-      font-variant-numeric: tabular-nums;
-    }
-
-    #timer-pill.urgent {
-      border-color: #ff1744;
-      color: #ff1744;
-      animation: pulse 0.5s infinite alternate;
-    }
-
-    @keyframes pulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.1); }
-    }
-
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at top, rgba(35, 20, 75, 0.96) 0%, rgba(11, 7, 25, 0.99) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 24px 16px 32px;
-      z-index: 20;
-      overflow-y: auto;
-      touch-action: pan-y;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .neon-title {
-      font-size: clamp(26px, 6.5vw, 42px);
-      font-weight: 900;
-      text-align: center;
-      text-transform: uppercase;
-      color: #fff;
-      text-shadow: 0 0 8px #ff007f, 0 0 20px #ff007f;
-      margin-bottom: 6px;
-      line-height: 1.15;
-    }
-
-    .neon-sub {
-      color: #00e5ff;
-      text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-
-    .tutorial-card {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(0, 229, 255, 0.3);
-      border-radius: 16px;
-      padding: 14px 16px;
-      max-width: 400px;
-      width: 100%;
-      margin-bottom: 18px;
-      font-size: 14px;
-      line-height: 1.45;
-      color: #e0e0e0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0d091f; font-family: 'Segoe UI', Roboto, sans-serif; color: #fff; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #hud { position: absolute; top: 0; left: 0; width: 100%; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 5; background: linear-gradient(180deg, rgba(10,6,26,0.85) 0%, rgba(10,6,26,0) 100%); }
+    .hud-pill { background: rgba(25,18,54,0.85); border: 1.5px solid rgba(255,193,7,0.4); border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: 16px; }
+    #timer-pill { border-color: rgba(0,229,255,0.5); color: #00e5ff; font-variant-numeric: tabular-nums; }
+    #timer-pill.urgent { border-color: #ff1744; color: #ff1744; animation: pulse 0.5s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+    .overlay { position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(35,20,75,0.96) 0%, rgba(11,7,25,0.99) 100%); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 24px 16px 32px; z-index: 20; overflow-y: auto; touch-action: pan-y; }
+    .hidden { display: none !important; }
+    .neon-title { font-size: clamp(26px, 6.5vw, 42px); font-weight: 900; text-align: center; text-transform: uppercase; color: #fff; text-shadow: 0 0 8px #ff007f, 0 0 20px #ff007f; margin-bottom: 6px; line-height: 1.15; }
+    .neon-sub { color: #00e5ff; font-size: 15px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+    .tutorial-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(0,229,255,0.3); border-radius: 16px; padding: 14px 16px; max-width: 400px; width: 100%; margin-bottom: 18px; font-size: 14px; line-height: 1.45; color: #e0e0e0; }
     .tutorial-card p { margin-bottom: 6px; }
-    .tutorial-card p:last-child { margin-bottom: 0; }
-
-    .summary-box {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1.5px solid rgba(255, 213, 79, 0.4);
-      border-radius: 16px;
-      padding: 12px 18px;
-      width: 100%;
-      max-width: 420px;
-      margin-bottom: 14px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 15px;
-      margin: 4px 0;
-    }
-
-    .summary-row span:last-child {
-      font-weight: 800;
-      color: #ffd54f;
-    }
-
-    .section-label {
-      width: 100%;
-      max-width: 420px;
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #90caf9;
-      margin: 8px 0 6px;
-      letter-spacing: 0.5px;
-    }
-
-    .shop-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      width: 100%;
-      max-width: 420px;
-      margin-bottom: 14px;
-    }
-
-    .shop-item {
-      background: rgba(28, 20, 62, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
-      padding: 10px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .shop-info h4 {
-      font-size: 14px;
-      color: #fff;
-      margin-bottom: 2px;
-    }
-
-    .shop-info p {
-      font-size: 12px;
-      color: #b0bec5;
-    }
-
-    .buy-btn {
-      background: linear-gradient(180deg, #00e676 0%, #00c853 100%);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 13px;
-      color: #052210;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 3px 0 #007e33;
-    }
-
-    .buy-btn:disabled {
-      background: #455a64;
-      color: #90a4ae;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .btn-main {
-      background: linear-gradient(180deg, #ff4081 0%, #c51162 100%);
-      border: none;
-      border-radius: 50px;
-      padding: 16px 36px;
-      font-size: 18px;
-      font-weight: 900;
-      color: #fff;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #880e4f, 0 0 20px rgba(255, 64, 129, 0.45);
-      width: 100%;
-      max-width: 360px;
-      margin-top: 6px;
-      position: relative;
-      z-index: 25;
-    }
-
-    .btn-main:active { transform: translateY(3px); }
-
-    .btn-reward {
-      background: linear-gradient(180deg, #ffd740 0%, #ffab00 100%);
-      border: none;
-      border-radius: 50px;
-      padding: 12px 20px;
-      font-size: 15px;
-      font-weight: 900;
-      color: #261400;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #ff6f00;
-      width: 100%;
-      max-width: 360px;
-      margin-bottom: 8px;
-      position: relative;
-      z-index: 25;
-    }
-
-    .btn-invite {
-      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
-      border: none;
-      border-radius: 50px;
-      padding: 11px 20px;
-      font-size: 14px;
-      font-weight: 800;
-      color: #fff;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #01579b;
-      width: 100%;
-      max-width: 360px;
-      margin-bottom: 10px;
-      position: relative;
-      z-index: 25;
-    }
-
+    .summary-box { background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,213,79,0.4); border-radius: 16px; padding: 12px 18px; width: 100%; max-width: 420px; margin-bottom: 14px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 15px; margin: 4px 0; }
+    .summary-row span:last-child { font-weight: 800; color: #ffd54f; }
+    .section-label { width: 100%; max-width: 420px; font-size: 13px; font-weight: 800; text-transform: uppercase; color: #90caf9; margin: 8px 0 6px; }
+    .shop-grid { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 14px; }
+    .shop-item { background: rgba(28,20,62,0.92); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .shop-info h4 { font-size: 14px; color: #fff; margin-bottom: 2px; }
+    .shop-info p { font-size: 12px; color: #b0bec5; }
+    .buy-btn { background: linear-gradient(180deg, #00e676 0%, #00c853 100%); border: none; border-radius: 10px; padding: 8px 12px; font-weight: 800; font-size: 13px; color: #052210; cursor: pointer; white-space: nowrap; }
+    .buy-btn:disabled { background: #455a64; color: #90a4ae; cursor: not-allowed; }
+    .btn-main { background: linear-gradient(180deg, #ff4081 0%, #c51162 100%); border: none; border-radius: 50px; padding: 16px 36px; font-size: 18px; font-weight: 900; color: #fff; text-transform: uppercase; cursor: pointer; box-shadow: 0 5px 0 #880e4f; width: 100%; max-width: 360px; margin-top: 6px; }
+    .btn-reward { background: linear-gradient(180deg, #ffd740 0%, #ffab00 100%); border: none; border-radius: 50px; padding: 12px 20px; font-size: 15px; font-weight: 900; color: #261400; cursor: pointer; box-shadow: 0 4px 0 #ff6f00; width: 100%; max-width: 360px; margin-bottom: 8px; }
+    .btn-invite { background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%); border: none; border-radius: 50px; padding: 11px 20px; font-size: 14px; font-weight: 800; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #01579b; width: 100%; max-width: 360px; margin-bottom: 10px; }
     .btn-reward:disabled { opacity: 0.5; cursor: default; }
-
-    #ad-overlay {
-      z-index: 50;
-      justify-content: center;
-      background: rgba(5, 3, 15, 0.96);
-    }
-
-    .spinner {
-      width: 44px;
-      height: 44px;
-      border: 5px solid rgba(255, 215, 64, 0.2);
-      border-top-color: #ffd740;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 14px;
-    }
-
+    #ad-overlay { z-index: 50; justify-content: center; background: rgba(5,3,15,0.96); }
+    .spinner { width: 44px; height: 44px; border: 5px solid rgba(255,215,64,0.2); border-top-color: #ffd740; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 14px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-
   <div id="hud">
     <div class="hud-pill" id="day-pill">День 1</div>
     <div class="hud-pill" id="timer-pill">⏱ 60</div>
@@ -302,14 +48,12 @@
   <div id="start-screen" class="overlay" style="justify-content: center;">
     <div class="neon-title">Ночной<br>Шаурма-Экспресс</div>
     <div class="neon-sub" id="welcome-user">Смена 60 секунд • Готовь и зарабатывай!</div>
-
     <div class="tutorial-card">
-      <p>⬆️ <b>Свайп вверх</b> по нужному продукту на ленте — положить на стол.</p>
-      <p>⬇️ <b>Свайп вниз</b> по мусору (🪨🪲) или лишнему — выбросить с ленты.</p>
-      <p>🌯 <b>Свайп вверх по столу</b> — завернуть и отдать готовую шаурму.</p>
-      <p>↔️ <b>Свайп вбок по столу</b> — выбросить испорченный заказ.</p>
+      <p>⬆️ <b>Свайп вверх</b> по продукту на ленте — на стол.</p>
+      <p>⬇️ <b>Свайп вниз</b> по мусору (🪨🪲) или лишнему — выбросить.</p>
+      <p>🌯 <b>Свайп вверх по столу</b> — отдать готовую шаурму.</p>
+      <p>↔️ <b>Свайп вбок по столу</b> — очистить испорченный заказ.</p>
     </div>
-
     <button type="button" class="btn-invite" id="invite-start-btn">👥 Позвать друга (+300 💰)</button>
     <button type="button" class="btn-main" id="start-btn">Начать смену</button>
   </div>
@@ -317,671 +61,461 @@
   <div id="shop-screen" class="overlay hidden">
     <div class="neon-title" style="font-size: 28px;">Смена завершена!</div>
     <div class="neon-sub" id="shop-balance-text">Баланс: 💰 0</div>
-
     <div class="summary-box">
       <div class="summary-row"><span>Выручка за смену:</span><span id="day-earned">💰 0</span></div>
       <div class="summary-row"><span>Обслужено клиентов:</span><span id="day-served">0</span></div>
     </div>
-
     <button type="button" class="btn-reward" id="double-reward-btn">🎬 Удвоить выручку (За рекламу)</button>
     <button type="button" class="btn-invite" id="invite-shop-btn">👥 Позвать друга (+300 💰)</button>
-
     <div class="section-label">🛠️ Улучшения ларька</div>
     <div class="shop-grid" id="shop-grid"></div>
-
     <button type="button" class="btn-main" id="next-day-btn">Следующий день</button>
   </div>
 
   <div id="ad-overlay" class="overlay hidden">
     <div class="spinner"></div>
     <h3 id="ad-title" style="color: #ffd740; margin-bottom: 6px;">Загрузка...</h3>
-    <p id="ad-desc" style="color: #b0bec5; font-size: 14px;">Пожалуйста, подождите</p>
+    <p style="color: #b0bec5; font-size: 14px;">Пожалуйста, подождите</p>
   </div>
 
   <canvas id="gameCanvas"></canvas>
 
   <script>
-    const CONFIG = {
-      BOT_USERNAME: 'shawarma_night_bot',
-      ADSGRAM_REWARD_BLOCK_ID: '64881',
-      ADSGRAM_INTERSTITIAL_ID: 'int-64882'
-    };
+    function loadExt(src, cb) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = cb; document.head.appendChild(s);
+    }
+    var tg = null, rewardCtrl = null, interCtrl = null;
+    var BOT_USERNAME = 'shawarma_night_bot';
+    var REWARD_ID = '64881';
+    var INTER_ID = 'int-64882';
 
-    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-    if (tg) {
+    loadExt('https://' + 'telegram.org/js/telegram-web-app.js', function() {
+      tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready(); tg.expand();
+          if (tg.setHeaderColor) tg.setHeaderColor('#0d091f');
+          if (tg.setBackgroundColor) tg.setBackgroundColor('#0d091f');
+          var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+          if (u && u.first_name) document.getElementById('welcome-user').textContent = 'Привет, ' + u.first_name + '! Смена 60 сек';
+        } catch (e) {}
+      }
+    });
+
+    loadExt('https://' + 'sad.adsgram.ai/js/sad.min.js', function() {
       try {
-        tg.ready();
-        tg.expand();
-        if (tg.setHeaderColor) tg.setHeaderColor('#0d091f');
-        if (tg.setBackgroundColor) tg.setBackgroundColor('#0d091f');
-        const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if (user && user.first_name) {
-          document.getElementById('welcome-user').textContent = 'Привет, ' + user.first_name + '! Смена 60 сек';
+        if (window.Adsgram) {
+          if (REWARD_ID) rewardCtrl = window.Adsgram.init({ blockId: REWARD_ID });
+          if (INTER_ID) interCtrl = window.Adsgram.init({ blockId: INTER_ID });
         }
       } catch (e) {}
-    }
+    });
 
-    function haptic(type) {
+    function haptic(t) {
       try {
         if (tg && tg.HapticFeedback) {
-          if (type === 'error' || type === 'success') tg.HapticFeedback.notificationOccurred(type);
-          else tg.HapticFeedback.impactOccurred(type || 'light');
+          if (t === 'error' || t === 'success') tg.HapticFeedback.notificationOccurred(t);
+          else tg.HapticFeedback.impactOccurred(t || 'light');
         }
       } catch (e) {}
     }
 
-const AdManager = {
-rewardController: null,
-interstitialController: null,
-init: function() {
-try {
-if (window.Adsgram) {
-if (CONFIG.ADSGRAM_REWARD_BLOCK_ID) {
-this.rewardController = window.Adsgram.init({ blockId: String(CONFIG.ADSGRAM_REWARD_BLOCK_ID) });
-}
-if (CONFIG.ADSGRAM_INTERSTITIAL_ID) {
-this.interstitialController = window.Adsgram.init({ blockId: String(CONFIG.ADSGRAM_INTERSTITIAL_ID) });
-}
-}
-} catch (e) {}
-},
-showRewarded: function(onRewarded) {
-if (this.rewardController) {
-this.rewardController.show().then(function(res) {
-if (res && res.done) onRewarded();
-}).catch(function() {
-if (tg) tg.showAlert('Реклама пока не загрузилась, попробуйте через минуту.');
-});
-} else {
-this._showMockOverlay('Тестовый просмотр рекламы...', onRewarded);
-}
-},
-showInterstitial: function(onClosed) {
-if (this.interstitialController) {
-this.interstitialController.show().finally(function() { onClosed(); });
-} else {
-this._showMockOverlay('Рекламная пауза...', onClosed);
-}
-},
-_showMockOverlay: function(title, cb) {
-const ov = document.getElementById('ad-overlay');
-document.getElementById('ad-title').textContent = title;
-document.getElementById('ad-desc').textContent = 'Награда начислится через пару секунд...';
-ov.classList.remove('hidden');
-setTimeout(function() {
-ov.classList.add('hidden');
-cb();
-}, 1500);
-}
-};
-AdManager.init();
-function inviteFriend() {
-const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 'guest';
-const shareUrl = 't.me' + CONFIG.BOT_USERNAME + '?start=ref_' + userId;
-const text = encodeURIComponent('🌯 Зацени «Ночной Шаурма-Экспресс»! Сможешь выдержать ночную смену?');
-if (tg) {
-tg.openTelegramLink('t.me' + encodeURIComponent(shareUrl) + '&text=' + text);
-} else {
-window.open('t.me' + encodeURIComponent(shareUrl) + '&text=' + text, '_blank');
-}
-if (!sessionStorage.getItem('ref_bonus_claimed')) {
-sessionStorage.setItem('ref_bonus_claimed', '1');
-saveData.coins += 300;
-saveProgress();
-updateHud();
-renderShop();
-if (tg) tg.showAlert('Бонус +300 💰 за приглашение друга начислен!');
-}
-}
-document.getElementById('invite-start-btn').addEventListener('click', inviteFriend);
-document.getElementById('invite-shop-btn').addEventListener('click', inviteFriend);
-let audioCtx = null;
-function initAudio() {
-try {
-if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-if (audioCtx.state === 'suspended') audioCtx.resume();
-} catch (e) {}
-}
-function playTone(type, f1, f2, dur, vol, delay) {
-if (!audioCtx) return;
-try {
-const now = audioCtx.currentTime + (delay || 0);
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = type;
-osc.frequency.setValueAtTime(f1, now);
-if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
-gain.gain.setValueAtTime(vol || 0.2, now);
-gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(now);
-osc.stop(now + dur);
-} catch (e) {}
-}
-function playPlopSound() { playTone('sine', 240, 520, 0.1, 0.25, 0); }
-function playTrashSound() { playTone('triangle', 320, 110, 0.14, 0.2, 0); }
-function playErrorSound() { playTone('sawtooth', 150, 95, 0.25, 0.25, 0); }
-function playTickSound() { playTone('sine', 880, null, 0.05, 0.12, 0); }
-function playCoinSound() {
-const notes = new Array(587.33, 880, 1174.66);
-for (let i = 0; i < notes.length; i++) {
-playTone('sine', notes[i], null, 0.22, 0.2, i * 0.07);
-}
-}
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const hudDay = document.getElementById('day-pill');
-const hudTimer = document.getElementById('timer-pill');
-const hudCoins = document.getElementById('hud-coins');
-const startScreen = document.getElementById('start-screen');
-const shopScreen = document.getElementById('shop-screen');
-const shopBalanceText = document.getElementById('shop-balance-text');
-const dayEarnedEl = document.getElementById('day-earned');
-const dayServedEl = document.getElementById('day-served');
-const doubleRewardBtn = document.getElementById('double-reward-btn');
-const shopGrid = document.getElementById('shop-grid');
-const nextDayBtn = document.getElementById('next-day-btn');
-const startBtn = document.getElementById('start-btn');
-const INGREDIENTS = new Array(
-{ id: 'lavash', emoji: '🫓', name: 'Лаваш' },
-{ id: 'meat', emoji: '🥩', name: 'Мясо' },
-{ id: 'tomato', emoji: '🍅', name: 'Помидор' },
-{ id: 'cucumber', emoji: '🥒', name: 'Огурец' },
-{ id: 'cheese', emoji: '🧀', name: 'Сыр' },
-{ id: 'sauce', emoji: '🧴', name: 'Соус' },
-{ id: 'chili', emoji: '🌶️', name: 'Перец' }
-);
-const TRASH_ITEMS = new Array(
-{ id: 'coal', emoji: '🪨', name: 'Уголь' },
-{ id: 'bug', emoji: '🪲', name: 'Жук' }
-);
-const CUSTOMERS = new Array(
-{ emoji: '🚕', title: 'Ночной таксист' },
-{ emoji: '🎧', title: 'Геймер' },
-{ emoji: '🎓', title: 'Студент на сессии' },
-{ emoji: '🕵️', title: 'Ночной детектив' },
-{ emoji: '🎸', title: 'Уличный музыкант' },
-{ emoji: '👩‍💻', title: 'Программист' },
-{ emoji: '🛹', title: 'Скейтер' }
-);
-const UPGRADE_DEFS = new Array(
-{ id: 'sign', name: '✨ Уютная вывеска', desc: '+15% к чаевым за уровень', baseCost: 60, costMult: 1.6, maxLevel: 10 },
-{ id: 'patience', name: '⏳ Терпеливый сервис', desc: 'Клиенты ждут дольше', baseCost: 75, costMult: 1.65, maxLevel: 8 },
-{ id: 'conveyor', name: '🧹 Умный конвейер', desc: 'Меньше мусора на ленте', baseCost: 80, costMult: 1.7, maxLevel: 6 },
-{ id: 'autoLavash', name: '⚡ Турбо-сборка', desc: 'Лаваш сразу на столе', baseCost: 150, costMult: 1, maxLevel: 1 }
-);
-let saveData = {
-coins: 0,
-day: 1,
-upgrades: { sign: 0, patience: 0, conveyor: 0, autoLavash: 0 }
-};
-try {
-const saved = JSON.parse(localStorage.getItem('shawarma_express_tg_v2'));
-if (saved) {
-saveData.coins = saved.coins || 0;
-saveData.day = saved.day || 1;
-if (saved.upgrades) {
-saveData.upgrades = Object.assign(saveData.upgrades, saved.upgrades);
-}
-}
-} catch (e) {}
-function saveProgress() {
-try {
-localStorage.setItem('shawarma_express_tg_v2', JSON.stringify(saveData));
-} catch (e) {}
-}
-let width = 0, height = 0, dpr = 1;
-let customerZoneY = 0;
-let tableRect = { x: 0, y: 0, w: 0, h: 0 };
-let beltRect = { x: 0, y: 0, w: 0, h: 0 };
-function resize() {
-dpr = Math.min(window.devicePixelRatio || 1, 2);
-width = window.innerWidth;
-height = window.innerHeight;
-canvas.width = width * dpr;
-canvas.height = height * dpr;
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-customerZoneY = height * 0.23;
-const tableW = Math.min(width * 0.86, 380);
-const tableH = height * 0.24;
-tableRect = { x: (width - tableW) / 2, y: height * 0.43, w: tableW, h: tableH };
-const beltH = Math.max(95, height * 0.16);
-beltRect = { x: 0, y: height - beltH - 18, w: width, h: beltH };
-}
-window.addEventListener('resize', resize);
-resize();
-let gameState = 'MENU';
-let shiftTimer = 60, lastTickSecond = 11;
-let dayEarned = 0, dayServed = 0, comboStreak = 0, rewardDoubled = false;
-let currentCustomer = null;
-let assembledIngredients = new Array();
-let beltItems = new Array();
-let flyingItems = new Array();
-let floatingTexts = new Array();
-let beltOffset = 0, beltSpawnTimer = 0, shakeTime = 0, tableFlashColor = null, tableFlashAlpha = 0;
-function updateHud() {
-hudDay.textContent = 'День ' + saveData.day;
-const sec = Math.ceil(shiftTimer);
-hudTimer.textContent = '⏱ ' + sec;
-hudTimer.classList.toggle('urgent', sec <= 10 && gameState === 'PLAYING');
-hudCoins.textContent = saveData.coins;
-}
-function spawnCustomer() {
-const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
-const extraCount = saveData.day === 1 ? 1 + Math.floor(Math.random() * 2)
-: saveData.day <= 3 ? 2 + Math.floor(Math.random() * 2)
-: 2 + Math.floor(Math.random() * 3);
-const order = new Array('lavash');
-const fillings = INGREDIENTS.filter(function(i) { return i.id !== 'lavash'; });
-for (let i = 0; i < extraCount; i++) {
-order.push(fillings[Math.floor(Math.random() * fillings.length)].id);
-}
-const maxPatience = (22 + order.length * 3.5) * (1 + saveData.upgrades.patience * 0.14) * Math.max(0.65, 1 - (saveData.day - 1) * 0.04);
-currentCustomer = { emoji: cust.emoji, title: cust.title, order: order, patience: maxPatience, maxPatience: maxPatience, enterAnim: 0 };
-assembledIngredients = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
-}
-function getNeededIngredientIds() {
-if (!currentCustomer) return new Array();
-const counts = {};
-currentCustomer.order.forEach(function(id) { counts[id] = (counts[id] || 0) + 1; });
-assembledIngredients.forEach(function(id) { if (counts[id]) counts[id]--; });
-const needed = new Array();
-for (const id in counts) {
-for (let i = 0; i < counts[id]; i++) needed.push(id);
-}
-return needed;
-}
-function isOrderComplete() {
-return currentCustomer && assembledIngredients.length === currentCustomer.order.length && getNeededIngredientIds().length === 0;
-}
-function hasWrongIngredient() {
-if (!currentCustomer) return false;
-const orderCounts = {};
-currentCustomer.order.forEach(function(id) { orderCounts[id] = (orderCounts[id] || 0) + 1; });
-const assembledCounts = {};
-for (let i = 0; i < assembledIngredients.length; i++) {
-const id = assembledIngredients[i];
-assembledCounts[id] = (assembledCounts[id] || 0) + 1;
-if (!orderCounts[id] || assembledCounts[id] > orderCounts[id]) return true;
-}
-return false;
-}
-function spawnBeltItem() {
-const trashChance = Math.max(0.06, 0.24 - saveData.upgrades.conveyor * 0.03);
-const isTrash = Math.random() < trashChance;
-let itemData;
-if (isTrash) {
-itemData = TRASH_ITEMS[Math.floor(Math.random() * TRASH_ITEMS.length)];
-} else {
-const needed = getNeededIngredientIds();
-if (needed.length > 0 && Math.random() < 0.62) {
-const pickId = needed[Math.floor(Math.random() * needed.length)];
-itemData = INGREDIENTS.find(function(i) { return i.id === pickId; });
-} else {
-itemData = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)];
-}
-}
-beltItems.push({
-x: -45, y: beltRect.y + beltRect.h * 0.5, radius: 34,
-id: itemData.id, emoji: itemData.emoji, isTrash: isTrash
-});
-}
-let activeTouch = null;
-function getPointerPos(e) {
-if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-return { x: e.clientX, y: e.clientY };
-}
-canvas.addEventListener('pointerdown', function(e) {
-if (gameState !== 'PLAYING') return;
-const pos = getPointerPos(e);
-let hitBeltItem = null, minDist = 65;
-for (let i = 0; i < beltItems.length; i++) {
-const item = beltItems[i];
-const d = Math.hypot(pos.x - item.x, pos.y - item.y);
-if (d < minDist) { minDist = d; hitBeltItem = item; }
-}
-const onTable = pos.x >= tableRect.x - 20 && pos.x <= tableRect.x + tableRect.w + 20 &&
-pos.y >= tableRect.y - 30 && pos.y <= tableRect.y + tableRect.h + 30;
-activeTouch = { startX: pos.x, startY: pos.y, beltItem: hitBeltItem, onTable: onTable, handled: false };
-});
-canvas.addEventListener('pointermove', function(e) {
-if (!activeTouch || activeTouch.handled || gameState !== 'PLAYING') return;
-const pos = getPointerPos(e);
-const dx = pos.x - activeTouch.startX, dy = pos.y - activeTouch.startY;
-if (Math.hypot(dx, dy) < 28) return;
-const isVertical = Math.abs(dy) > Math.abs(dx);
-if (activeTouch.beltItem) {
-const idx = beltItems.indexOf(activeTouch.beltItem);
-if (idx === -1) { activeTouch.handled = true; return; }
-if (isVertical && dy < -25) {
-activeTouch.handled = true;
-const item = beltItems.splice(idx, 1)[0];
-sendIngredientToTable(item);
-} else if (isVertical && dy > 25) {
-activeTouch.handled = true;
-const item = beltItems.splice(idx, 1)[0];
-discardBeltItem(item);
-}
-return;
-}
-if (activeTouch.onTable) {
-if (isVertical && dy < -30) { activeTouch.handled = true; tryServeShawarma(); }
-else if (!isVertical && Math.abs(dx) > 35) { activeTouch.handled = true; trashTableOrder(); }
-}
-});
-window.addEventListener('pointerup', function() { activeTouch = null; });
-window.addEventListener('pointercancel', function() { activeTouch = null; });
-function sendIngredientToTable(item) {
-const tx = tableRect.x + tableRect.w * 0.5, ty = tableRect.y + tableRect.h * 0.52;
-flyingItems.push({ x: item.x, y: item.y, tx: tx, ty: ty, emoji: item.emoji, progress: 0 });
-if (item.isTrash) {
-playErrorSound(); haptic('error');
-shakeTime = 0.35; tableFlashColor = '#ff1744'; tableFlashAlpha = 0.55; comboStreak = 0;
-assembledIngredients = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
-addFloatingText(tx, ty - 20, 'Фу! Мусор в заказе!', '#ff5252');
-return;
-}
-playPlopSound(); haptic('light');
-assembledIngredients.push(item.id);
-if (hasWrongIngredient()) {
-playErrorSound(); haptic('error');
-shakeTime = 0.25; tableFlashColor = '#ff9100'; tableFlashAlpha = 0.45;
-addFloatingText(tx, ty - 25, 'Лишнее! Свайп вбок 🗑️', '#ffab40');
-} else if (isOrderComplete()) {
-haptic('medium');
-tableFlashColor = '#00e676'; tableFlashAlpha = 0.35;
-addFloatingText(tx, ty - 30, 'Готово! Свайп вверх 🌯⬆️', '#00e676');
-}
-}
-function discardBeltItem(item) {
-playTrashSound(); haptic('light');
-flyingItems.push({ x: item.x, y: item.y, tx: item.x, ty: height + 40, emoji: item.emoji, progress: 0 });
-if (item.isTrash) {
-addFloatingText(item.x, item.y - 20, 'Убрано! +2 💰', '#69f0ae');
-saveData.coins += 2; dayEarned += 2; updateHud();
-}
-}
-function trashTableOrder() {
-if (assembledIngredients.length === 0) return;
-playTrashSound(); haptic('medium');
-const cx = tableRect.x + tableRect.w * 0.5, cy = tableRect.y + tableRect.h * 0.5;
-flyingItems.push({ x: cx, y: cy, tx: width + 50, ty: cy, emoji: '🗑️', progress: 0 });
-assembledIngredients = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
-comboStreak = 0;
-addFloatingText(cx, cy - 20, 'Стол очищен', '#b0bec5');
-}
-function tryServeShawarma() {
-if (!currentCustomer) return;
-const cx = tableRect.x + tableRect.w * 0.5, cy = tableRect.y + tableRect.h * 0.5;
-if (!isOrderComplete()) {
-playErrorSound(); haptic('error'); shakeTime = 0.25;
-addFloatingText(cx, cy - 20, 'Заказ не собран!', '#ff5252');
-return;
-}
-playCoinSound(); haptic('success');
-comboStreak++; dayServed++;
-flyingItems.push({ x: cx, y: cy, tx: width * 0.5, ty: customerZoneY, emoji: '🌯', progress: 0 });
-const baseReward = 15 + currentCustomer.order.length * 6;
-const tips = Math.round(baseReward * 0.5 * (currentCustomer.patience / currentCustomer.maxPatience) * (1 + saveData.upgrades.sign * 0.15));
-const comboBonus = comboStreak >= 2 ? comboStreak * 3 : 0;
-const total = baseReward + tips + comboBonus;
-saveData.coins += total; dayEarned += total; updateHud();
-const bonusStr = comboStreak >= 2 ? ' (x' + comboStreak + '!)' : '';
-addFloatingText(width * 0.5, customerZoneY - 20, '+' + total + ' 💰' + bonusStr, '#ffd740');
-spawnCustomer();
-}
-function addFloatingText(x, y, text, color) {
-floatingTexts.push({ x: Math.min(Math.max(x, 85), width - 85), y: y, text: text, color: color, life: 1.0 });
-}
-function startShift() {
-initAudio();
-gameState = 'PLAYING';
-shiftTimer = 60; lastTickSecond = 11;
-dayEarned = 0; dayServed = 0; comboStreak = 0; rewardDoubled = false;
-beltItems = new Array();
-flyingItems = new Array();
-floatingTexts = new Array();
-beltSpawnTimer = 0.2;
-spawnCustomer(); updateHud();
-startScreen.classList.add('hidden');
-shopScreen.classList.add('hidden');
-}
-function endShift() {
-gameState = 'SHOP';
-saveProgress();
-dayEarnedEl.textContent = '💰 ' + dayEarned;
-dayServedEl.textContent = dayServed;
-doubleRewardBtn.disabled = dayEarned <= 0;
-doubleRewardBtn.textContent = dayEarned > 0 ? '🎬 Удвоить выручку (+' + dayEarned + ' 💰)' : '🎬 Удвоить выручку (За рекламу)';
-renderShop();
-shopScreen.classList.remove('hidden');
-}
-function renderShop() {
-shopBalanceText.textContent = 'Баланс: 💰 ' + saveData.coins;
-shopGrid.innerHTML = '';
-UPGRADE_DEFS.forEach(function(upg) {
-const lvl = saveData.upgrades[upg.id] || 0;
-const isMax = lvl >= upg.maxLevel;
-const cost = Math.round(upg.baseCost * Math.pow(upg.costMult, lvl));
-const card = document.createElement('div');
-card.className = 'shop-item';
-card.innerHTML = '' + upg.name + ' (Ур. ' + lvl + '/' + upg.maxLevel + ')' + upg.desc + '';
-const btn = document.createElement('button');
-btn.className = 'buy-btn';
-if (isMax) {
-btn.textContent = 'МАКС'; btn.disabled = true;
-} else {
-btn.textContent = '💰 ' + cost;
-btn.disabled = saveData.coins < cost;
-btn.onclick = function() {
-if (saveData.coins >= cost) {
-saveData.coins -= cost;
-saveData.upgrades[upg.id] = lvl + 1;
-saveProgress(); playCoinSound(); haptic('light');
-updateHud(); renderShop();
-}
-};
-}
-card.appendChild(btn);
-shopGrid.appendChild(card);
-});
-}
-doubleRewardBtn.addEventListener('click', function() {
-if (rewardDoubled || dayEarned <= 0) return;
-AdManager.showRewarded(function() {
-rewardDoubled = true;
-saveData.coins += dayEarned;
-dayEarned *= 2;
-saveProgress(); playCoinSound(); haptic('success');
-dayEarnedEl.textContent = '💰 ' + dayEarned + ' (x2!)';
-doubleRewardBtn.disabled = true;
-doubleRewardBtn.textContent = '✔ Выручка удвоена!';
-updateHud(); renderShop();
-});
-});
-nextDayBtn.addEventListener('click', function() {
-saveData.day++;
-saveProgress();
-if (saveData.day % 3 === 0) AdManager.showInterstitial(startShift);
-else startShift();
-});
-startBtn.addEventListener('click', startShift);
-let lastTime = performance.now();
-function update(dt) {
-if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
-if (tableFlashAlpha > 0) tableFlashAlpha = Math.max(0, tableFlashAlpha - dt * 1.4);
-if (gameState !== 'PLAYING') return;
-shiftTimer -= dt;
-if (shiftTimer <= 10 && shiftTimer > 0) {
-const s = Math.ceil(shiftTimer);
-if (s < lastTickSecond) { lastTickSecond = s; playTickSound(); }
-}
-if (shiftTimer <= 0) { shiftTimer = 0; updateHud(); endShift(); return; }
-updateHud();
-if (currentCustomer) {
-currentCustomer.enterAnim = Math.min(1, currentCustomer.enterAnim + dt * 4);
-currentCustomer.patience -= dt;
-if (currentCustomer.patience <= 0) {
-playErrorSound(); haptic('error'); comboStreak = 0;
-addFloatingText(width * 0.5, customerZoneY, 'Клиент ушёл злым! 😡', '#ff5252');
-spawnCustomer();
-}
-}
-const beltSpeed = 115 + (saveData.day - 1) * 16;
-beltOffset = (beltOffset + beltSpeed * dt) % 40;
-beltSpawnTimer -= dt;
-if (beltSpawnTimer <= 0 && !beltItems.some(function(it) { return it.x < 55; })) {
-spawnBeltItem();
-beltSpawnTimer = Math.max(0.65, 1.35 - (saveData.day - 1) * 0.08);
-}
-for (let i = beltItems.length - 1; i >= 0; i--) {
-beltItems[i].x += beltSpeed * dt;
-if (beltItems[i].x > width + 50) beltItems.splice(i, 1);
-}
-for (let i = flyingItems.length - 1; i >= 0; i--) {
-flyingItems[i].progress += dt * 5.5;
-if (flyingItems[i].progress >= 1) flyingItems.splice(i, 1);
-}
-for (let i = floatingTexts.length - 1; i >= 0; i--) {
-floatingTexts[i].y -= 45 * dt;
-floatingTexts[i].life -= dt;
-if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
-}
-}
-function drawRoundRect(x, y, w, h, r) {
-ctx.beginPath();
-if (ctx.roundRect) {
-ctx.roundRect(x, y, w, h, r);
-} else {
-ctx.rect(x, y, w, h);
-}
-}
-function draw() {
-ctx.save();
-if (shakeTime > 0) {
-const mag = shakeTime * 22;
-ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-}
-const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
-bgGrad.addColorStop(0, '#120b2e'); bgGrad.addColorStop(0.5, '#1e1245'); bgGrad.addColorStop(1, '#0d0821');
-ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, width, height);
-ctx.save();
-ctx.textAlign = 'center'; ctx.font = '900 18px "Segoe UI", sans-serif';
-ctx.fillStyle = 'rgba(255, 0, 127, 0.25)';
-ctx.fillText('★ ШАУРМА 24/7 ★', width * 0.5, 68);
-ctx.restore();
-const lampGrad = ctx.createRadialGradient(width * 0.5, tableRect.y + tableRect.h * 0.4, 20, width * 0.5, tableRect.y + tableRect.h * 0.4, tableRect.w * 0.85);
-lampGrad.addColorStop(0, 'rgba(255, 193, 7, 0.22)'); lampGrad.addColorStop(1, 'rgba(255, 193, 7, 0)');
-ctx.fillStyle = lampGrad; ctx.fillRect(0, 0, width, height);
-if (currentCustomer && gameState === 'PLAYING') {
-const cx = width * 0.5, cy = customerZoneY, scale = 0.8 + currentCustomer.enterAnim * 0.2;
-ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
-ctx.font = '68px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillText(currentCustomer.emoji, -95, -8);
-ctx.font = '700 13px "Segoe UI", sans-serif'; ctx.fillStyle = '#b39ddb';
-ctx.fillText(currentCustomer.title, -95, 36);
-const bubbleX = -35, bubbleY = -45, bubbleW = Math.min(width * 0.58, 225), bubbleH = 74;
-ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-drawRoundRect(bubbleX, bubbleY, bubbleW, bubbleH, 16); ctx.fill();
-const ratio = Math.max(0, currentCustomer.patience / currentCustomer.maxPatience);
-ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-drawRoundRect(bubbleX, bubbleY + bubbleH + 6, bubbleW, 8, 4); ctx.fill();
-ctx.fillStyle = ratio > 0.5 ? '#00e676' : ratio > 0.25 ? '#ffea00' : '#ff1744';
-drawRoundRect(bubbleX, bubbleY + bubbleH + 6, bubbleW * ratio, 8, 4); ctx.fill();
-const tempAssembled = assembledIngredients.slice();
-const slotW = bubbleW / currentCustomer.order.length;
-ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-currentCustomer.order.forEach(function(ingId, idx) {
-const ing = INGREDIENTS.find(function(i) { return i.id === ingId; });
-const ix = bubbleX + slotW * (idx + 0.5), iy = bubbleY + bubbleH * 0.52;
-const foundIdx = tempAssembled.indexOf(ingId);
-if (foundIdx !== -1) {
-tempAssembled.splice(foundIdx, 1);
-ctx.globalAlpha = 0.3; ctx.fillText(ing.emoji, ix, iy); ctx.globalAlpha = 1;
-ctx.font = '900 18px sans-serif'; ctx.fillStyle = '#00c853';
-ctx.fillText('✔', ix + 10, iy + 12);
-ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-} else {
-ctx.globalAlpha = 1; ctx.fillText(ing.emoji, ix, iy);
-}
-});
-ctx.restore();
-}
-ctx.save();
-ctx.fillStyle = '#2d1e4a';
-ctx.strokeStyle = isOrderComplete() ? '#00e676' : hasWrongIngredient() ? '#ff5252' : '#ffab00';
-ctx.lineWidth = isOrderComplete() ? 4 : 2.5;
-drawRoundRect(tableRect.x, tableRect.y, tableRect.w, tableRect.h, 22); ctx.fill(); ctx.stroke();
-if (tableFlashAlpha > 0 && tableFlashColor) {
-ctx.fillStyle = tableFlashColor; ctx.globalAlpha = tableFlashAlpha;
-drawRoundRect(tableRect.x, tableRect.y, tableRect.w, tableRect.h, 22); ctx.fill(); ctx.globalAlpha = 1;
-}
-const boardW = tableRect.w * 0.82, boardH = tableRect.h * 0.68;
-ctx.fillStyle = '#4e342e';
-drawRoundRect(tableRect.x + (tableRect.w - boardW) / 2, tableRect.y + (tableRect.h - boardH) / 2, boardW, boardH, 14); ctx.fill();
-const centerX = tableRect.x + tableRect.w * 0.5, centerY = tableRect.y + tableRect.h * 0.52;
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-if (assembledIngredients.length === 0) {
-ctx.font = '600 14px "Segoe UI", sans-serif'; ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-ctx.fillText('Свайпай ингредиенты сюда ⬆️', centerX, centerY);
-} else if (isOrderComplete()) {
-const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.08;
-ctx.save(); ctx.translate(centerX, centerY - 6); ctx.scale(pulse, pulse);
-ctx.font = '64px "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.fillText('🌯', 0, 0); ctx.restore();
-ctx.font = '800 13px "Segoe UI", sans-serif'; ctx.fillStyle = '#00e676';
-ctx.fillText('СВАЙП ВВЕРХ ОТДАТЬ ⬆️', centerX, tableRect.y + tableRect.h - 14);
-} else {
-const spacing = Math.min(44, (boardW - 40) / Math.max(1, assembledIngredients.length));
-const startX = centerX - ((assembledIngredients.length - 1) * spacing) / 2;
-ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-assembledIngredients.forEach(function(id, idx) {
-const ing = INGREDIENTS.find(function(i) { return i.id === id; });
-ctx.fillText(ing.emoji, startX + idx * spacing, centerY);
-});
-}
-ctx.restore();
-ctx.save();
-ctx.fillStyle = '#18142b'; ctx.fillRect(beltRect.x, beltRect.y, beltRect.w, beltRect.h);
-ctx.fillStyle = '#00e5ff';
-ctx.fillRect(0, beltRect.y, width, 3);
-ctx.fillRect(0, beltRect.y + beltRect.h - 3, width, 3);
-ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; ctx.lineWidth = 3;
-for (let x = -40 + beltOffset; x < width + 40; x += 40) {
-ctx.beginPath(); ctx.moveTo(x, beltRect.y + 6); ctx.lineTo(x + 16, beltRect.y + beltRect.h / 2); ctx.lineTo(x, beltRect.y + beltRect.h - 6); ctx.stroke();
-}
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-for (let i = 0; i < beltItems.length; i++) {
-const item = beltItems[i];
-ctx.fillStyle = item.isTrash ? 'rgba(255, 23, 68, 0.25)' : 'rgba(255, 255, 255, 0.1)';
-ctx.beginPath(); ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2); ctx.fill();
-ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-ctx.fillText(item.emoji, item.x, item.y + 2);
-}
-ctx.restore();
-for (let i = 0; i < flyingItems.length; i++) {
-const f = flyingItems[i];
-const t = f.progress;
-ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-ctx.fillText(f.emoji, f.x + (f.tx - f.x) * t, f.y + (f.ty - f.y) * t - Math.sin(t * Math.PI) * 45);
-}
-for (let i = 0; i < floatingTexts.length; i++) {
-const ft = floatingTexts[i];
-ctx.save(); ctx.globalAlpha = Math.min(1, ft.life * 1.5);
-ctx.font = '900 18px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
-ctx.strokeStyle = '#090517'; ctx.lineWidth = 4; ctx.strokeText(ft.text, ft.x, ft.y);
-ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
-ctx.restore();
-}
-ctx.restore();
-}
-function loop(now) {
-const dt = Math.min((now - lastTime) / 1000, 0.05);
-lastTime = now;
-update(dt); draw();
-requestAnimationFrame(loop);
-}
-updateHud();
-requestAnimationFrame(loop);
+    function showRewardAd(cb) {
+      if (rewardCtrl) {
+        rewardCtrl.show().then(function(r) { if (r && r.done) cb(); }).catch(function() { if (tg) tg.showAlert('Реклама пока не загрузилась.'); });
+      } else { mockAd('Загрузка рекламы...', cb); }
+    }
+
+    function showInterAd(cb) {
+      if (interCtrl) { interCtrl.show().finally(function() { cb(); }); }
+      else { mockAd('Рекламная пауза...', cb); }
+    }
+
+    function mockAd(title, cb) {
+      var ov = document.getElementById('ad-overlay');
+      document.getElementById('ad-title').textContent = title;
+      ov.classList.remove('hidden');
+      setTimeout(function() { ov.classList.add('hidden'); cb(); }, 1500);
+    }
+    function inviteFriend() {
+      var uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 'guest';
+      var base = 'https://' + 't.me/';
+      var shareUrl = base + BOT_USERNAME + '?start=ref_' + uid;
+      var txt = encodeURIComponent('🌯 Зацени «Ночной Шаурма-Экспресс»! Сможешь выдержать ночную смену?');
+      var full = base + 'share/url?url=' + encodeURIComponent(shareUrl) + '&text=' + txt;
+      if (tg) tg.openTelegramLink(full); else window.open(full, '_blank');
+      if (!sessionStorage.getItem('ref_ok')) {
+        sessionStorage.setItem('ref_ok', '1');
+        saveData.coins += 300; saveProgress(); updateHud(); renderShop();
+        if (tg) tg.showAlert('Бонус +300 💰 за приглашение друга начислен!');
+      }
+    }
+    document.getElementById('invite-start-btn').onclick = inviteFriend;
+    document.getElementById('invite-shop-btn').onclick = inviteFriend;
+
+    var audioCtx = null;
+    function initAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(type, f1, f2, dur, vol, delay) {
+      if (!audioCtx) return;
+      try {
+        var now = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f1, now);
+        if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+        gain.gain.setValueAtTime(vol || 0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur);
+      } catch (e) {}
+    }
+    function playPlop() { playTone('sine', 240, 520, 0.1, 0.25, 0); }
+    function playTrash() { playTone('triangle', 320, 110, 0.14, 0.2, 0); }
+    function playErr() { playTone('sawtooth', 150, 95, 0.25, 0.25, 0); }
+    function playTick() { playTone('sine', 880, null, 0.05, 0.12, 0); }
+    function playCoin() { playTone('sine', 587, null, 0.2, 0.2, 0); playTone('sine', 880, null, 0.2, 0.2, 0.07); playTone('sine', 1174, null, 0.2, 0.2, 0.14); }
+
+    var canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+    var hudDay = document.getElementById('day-pill'), hudTimer = document.getElementById('timer-pill'), hudCoins = document.getElementById('hud-coins');
+    var startScreen = document.getElementById('start-screen'), shopScreen = document.getElementById('shop-screen');
+    var shopBalanceText = document.getElementById('shop-balance-text'), dayEarnedEl = document.getElementById('day-earned'), dayServedEl = document.getElementById('day-served');
+    var doubleRewardBtn = document.getElementById('double-reward-btn'), shopGrid = document.getElementById('shop-grid');
+    var nextDayBtn = document.getElementById('next-day-btn'), startBtn = document.getElementById('start-btn');
+
+    var INGREDIENTS = [
+      { id: 'lavash', emoji: '🫓' }, { id: 'meat', emoji: '🥩' }, { id: 'tomato', emoji: '🍅' },
+      { id: 'cucumber', emoji: '🥒' }, { id: 'cheese', emoji: '🧀' }, { id: 'sauce', emoji: '🧴' }, { id: 'chili', emoji: '🌶️' }
+    ];
+    var TRASH_ITEMS = [{ id: 'coal', emoji: '🪨' }, { id: 'bug', emoji: '🪲' }];
+    var CUSTOMERS = [
+      { emoji: '🚕', title: 'Ночной таксист' }, { emoji: '🎧', title: 'Геймер' }, { emoji: '🎓', title: 'Студент' },
+      { emoji: '🕵️', title: 'Детектив' }, { emoji: '🎸', title: 'Музыкант' }, { emoji: '👩‍💻', title: 'Программист' }
+    ];
+    var UPGRADE_DEFS = [
+      { id: 'sign', name: '✨ Уютная вывеска', desc: '+15% к чаевым за уровень', baseCost: 60, costMult: 1.6, maxLevel: 10 },
+      { id: 'patience', name: '⏳ Терпеливый сервис', desc: 'Клиенты ждут дольше', baseCost: 75, costMult: 1.65, maxLevel: 8 },
+      { id: 'conveyor', name: '🧹 Умный конвейер', desc: 'Меньше мусора на ленте', baseCost: 80, costMult: 1.7, maxLevel: 6 },
+      { id: 'autoLavash', name: '⚡ Турбо-сборка', desc: 'Лаваш сразу на столе', baseCost: 150, costMult: 1, maxLevel: 1 }
+    ];
+
+    var saveData = { coins: 0, day: 1, upgrades: { sign: 0, patience: 0, conveyor: 0, autoLavash: 0 } };
+    try {
+      var saved = JSON.parse(localStorage.getItem('shawarma_tg_v6'));
+      if (saved) { saveData.coins = saved.coins || 0; saveData.day = saved.day || 1; if (saved.upgrades) Object.assign(saveData.upgrades, saved.upgrades); }
+    } catch (e) {}
+    function saveProgress() { try { localStorage.setItem('shawarma_tg_v6', JSON.stringify(saveData)); } catch (e) {} }
+
+    var width = 0, height = 0, dpr = 1, customerZoneY = 0;
+    var tableRect = { x: 0, y: 0, w: 0, h: 0 }, beltRect = { x: 0, y: 0, w: 0, h: 0 };
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth; height = window.innerHeight;
+      canvas.width = width * dpr; canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      customerZoneY = height * 0.23;
+      var tableW = Math.min(width * 0.86, 380), tableH = height * 0.24;
+      tableRect = { x: (width - tableW) / 2, y: height * 0.43, w: tableW, h: tableH };
+      var beltH = Math.max(95, height * 0.16);
+      beltRect = { x: 0, y: height - beltH - 18, w: width, h: beltH };
+    }
+    window.addEventListener('resize', resize); resize();
+
+    var gameState = 'MENU', shiftTimer = 60, lastTickSecond = 11;
+    var dayEarned = 0, dayServed = 0, comboStreak = 0, rewardDoubled = false, currentCustomer = null;
+    var assembled = new Array(), beltItems = new Array(), flyingItems = new Array(), floatingTexts = new Array();
+    var beltOffset = 0, beltSpawnTimer = 0, shakeTime = 0, tableFlashColor = null, tableFlashAlpha = 0;
+
+    function updateHud() {
+      hudDay.textContent = 'День ' + saveData.day;
+      var sec = Math.ceil(shiftTimer);
+      hudTimer.textContent = '⏱ ' + sec;
+      hudTimer.classList.toggle('urgent', sec <= 10 && gameState === 'PLAYING');
+      hudCoins.textContent = saveData.coins;
+    }
+
+    function spawnCustomer() {
+      var cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      var extra = saveData.day === 1 ? 1 + Math.floor(Math.random() * 2) : saveData.day <= 3 ? 2 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 3);
+      var order = new Array('lavash');
+      var fillings = INGREDIENTS.filter(function(i) { return i.id !== 'lavash'; });
+      for (var i = 0; i < extra; i++) order.push(fillings[Math.floor(Math.random() * fillings.length)].id);
+      var maxP = (22 + order.length * 3.5) * (1 + saveData.upgrades.patience * 0.14) * Math.max(0.65, 1 - (saveData.day - 1) * 0.04);
+      currentCustomer = { emoji: cust.emoji, title: cust.title, order: order, patience: maxP, maxPatience: maxP, enterAnim: 0 };
+      assembled = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
+    }
+
+    function getNeededIds() {
+      if (!currentCustomer) return new Array();
+      var counts = {};
+      currentCustomer.order.forEach(function(id) { counts[id] = (counts[id] || 0) + 1; });
+      assembled.forEach(function(id) { if (counts[id]) counts[id]--; });
+      var needed = new Array();
+      for (var k in counts) { for (var n = 0; n < counts[k]; n++) needed.push(k); }
+      return needed;
+    }
+
+    function isOrderComplete() { return currentCustomer && assembled.length === currentCustomer.order.length && getNeededIds().length === 0; }
+
+    function hasWrong() {
+      if (!currentCustomer) return false;
+      var oc = {}, ac = {};
+      currentCustomer.order.forEach(function(id) { oc[id] = (oc[id] || 0) + 1; });
+      for (var i = 0; i < assembled.length; i++) {
+        var id = assembled[i]; ac[id] = (ac[id] || 0) + 1;
+        if (!oc[id] || ac[id] > oc[id]) return true;
+      }
+      return false;
+    }
+
+    function spawnBeltItem() {
+      var isTrash = Math.random() < Math.max(0.06, 0.24 - saveData.upgrades.conveyor * 0.03);
+      var itemData;
+      if (isTrash) { itemData = TRASH_ITEMS[Math.floor(Math.random() * TRASH_ITEMS.length)]; }
+      else {
+        var needed = getNeededIds();
+        if (needed.length > 0 && Math.random() < 0.62) {
+          var pickId = needed[Math.floor(Math.random() * needed.length)];
+          itemData = INGREDIENTS.find(function(i) { return i.id === pickId; });
+        } else { itemData = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)]; }
+      }
+      beltItems.push({ x: -45, y: beltRect.y + beltRect.h * 0.5, radius: 34, id: itemData.id, emoji: itemData.emoji, isTrash: isTrash });
+    }
+    var activeTouch = null;
+    function getPos(e) { return (e.touches && e.touches.length > 0) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY }; }
+
+    canvas.addEventListener('pointerdown', function(e) {
+      if (gameState !== 'PLAYING') return;
+      var pos = getPos(e), hit = null, minD = 65;
+      for (var i = 0; i < beltItems.length; i++) {
+        var d = Math.hypot(pos.x - beltItems[i].x, pos.y - beltItems[i].y);
+        if (d < minD) { minD = d; hit = beltItems[i]; }
+      }
+      var onTable = pos.x >= tableRect.x - 20 && pos.x <= tableRect.x + tableRect.w + 20 && pos.y >= tableRect.y - 30 && pos.y <= tableRect.y + tableRect.h + 30;
+      activeTouch = { sx: pos.x, sy: pos.y, item: hit, onTable: onTable, done: false };
+    });
+
+    canvas.addEventListener('pointermove', function(e) {
+      if (!activeTouch || activeTouch.done || gameState !== 'PLAYING') return;
+      var pos = getPos(e), dx = pos.x - activeTouch.sx, dy = pos.y - activeTouch.sy;
+      if (Math.hypot(dx, dy) < 28) return;
+      var vert = Math.abs(dy) > Math.abs(dx);
+      if (activeTouch.item) {
+        var idx = beltItems.indexOf(activeTouch.item);
+        if (idx === -1) { activeTouch.done = true; return; }
+        if (vert && dy < -25) { activeTouch.done = true; sendToTable(beltItems.splice(idx, 1)[0]); }
+        else if (vert && dy > 25) { activeTouch.done = true; discardItem(beltItems.splice(idx, 1)[0]); }
+        return;
+      }
+      if (activeTouch.onTable) {
+        if (vert && dy < -30) { activeTouch.done = true; serveOrder(); }
+        else if (!vert && Math.abs(dx) > 35) { activeTouch.done = true; clearTable(); }
+      }
+    });
+    window.addEventListener('pointerup', function() { activeTouch = null; });
+    window.addEventListener('pointercancel', function() { activeTouch = null; });
+
+    function sendToTable(item) {
+      var tx = tableRect.x + tableRect.w * 0.5, ty = tableRect.y + tableRect.h * 0.52;
+      flyingItems.push({ x: item.x, y: item.y, tx: tx, ty: ty, emoji: item.emoji, p: 0 });
+      if (item.isTrash) {
+        playErr(); haptic('error'); shakeTime = 0.35; tableFlashColor = '#ff1744'; tableFlashAlpha = 0.55; comboStreak = 0;
+        assembled = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array();
+        addText(tx, ty - 20, 'Фу! Мусор в заказе!', '#ff5252'); return;
+      }
+      playPlop(); haptic('light'); assembled.push(item.id);
+      if (hasWrong()) { playErr(); haptic('error'); shakeTime = 0.25; tableFlashColor = '#ff9100'; tableFlashAlpha = 0.45; addText(tx, ty - 25, 'Лишнее! Свайп вбок 🗑️', '#ffab40'); }
+      else if (isOrderComplete()) { haptic('medium'); tableFlashColor = '#00e676'; tableFlashAlpha = 0.35; addText(tx, ty - 30, 'Готово! Свайп вверх 🌯⬆️', '#00e676'); }
+    }
+
+    function discardItem(item) {
+      playTrash(); haptic('light');
+      flyingItems.push({ x: item.x, y: item.y, tx: item.x, ty: height + 40, emoji: item.emoji, p: 0 });
+      if (item.isTrash) { addText(item.x, item.y - 20, 'Убрано! +2 💰', '#69f0ae'); saveData.coins += 2; dayEarned += 2; updateHud(); }
+    }
+
+    function clearTable() {
+      if (assembled.length === 0) return;
+      playTrash(); haptic('medium');
+      var cx = tableRect.x + tableRect.w * 0.5, cy = tableRect.y + tableRect.h * 0.5;
+      flyingItems.push({ x: cx, y: cy, tx: width + 50, ty: cy, emoji: '🗑️', p: 0 });
+      assembled = saveData.upgrades.autoLavash > 0 ? new Array('lavash') : new Array(); comboStreak = 0;
+      addText(cx, cy - 20, 'Стол очищен', '#b0bec5');
+    }
+
+    function serveOrder() {
+      if (!currentCustomer) return;
+      var cx = tableRect.x + tableRect.w * 0.5, cy = tableRect.y + tableRect.h * 0.5;
+      if (!isOrderComplete()) { playErr(); haptic('error'); shakeTime = 0.25; addText(cx, cy - 20, 'Заказ не собран!', '#ff5252'); return; }
+      playCoin(); haptic('success'); comboStreak++; dayServed++;
+      flyingItems.push({ x: cx, y: cy, tx: width * 0.5, ty: customerZoneY, emoji: '🌯', p: 0 });
+      var base = 15 + currentCustomer.order.length * 6;
+      var tips = Math.round(base * 0.5 * (currentCustomer.patience / currentCustomer.maxPatience) * (1 + saveData.upgrades.sign * 0.15));
+      var total = base + tips + (comboStreak >= 2 ? comboStreak * 3 : 0);
+      saveData.coins += total; dayEarned += total; updateHud();
+      addText(width * 0.5, customerZoneY - 20, '+' + total + ' 💰' + (comboStreak >= 2 ? ' (x' + comboStreak + '!)' : ''), '#ffd740');
+      spawnCustomer();
+    }
+
+    function addText(x, y, text, color) { floatingTexts.push({ x: Math.min(Math.max(x, 85), width - 85), y: y, text: text, color: color, life: 1.0 }); }
+
+    function startShift() {
+      initAudio(); gameState = 'PLAYING'; shiftTimer = 60; lastTickSecond = 11;
+      dayEarned = 0; dayServed = 0; comboStreak = 0; rewardDoubled = false;
+      beltItems = new Array(); flyingItems = new Array(); floatingTexts = new Array(); beltSpawnTimer = 0.2;
+      spawnCustomer(); updateHud(); startScreen.classList.add('hidden'); shopScreen.classList.add('hidden');
+    }
+
+    function endShift() {
+      gameState = 'SHOP'; saveProgress();
+      dayEarnedEl.textContent = '💰 ' + dayEarned; dayServedEl.textContent = dayServed;
+      doubleRewardBtn.disabled = dayEarned <= 0;
+      doubleRewardBtn.textContent = dayEarned > 0 ? '🎬 Удвоить выручку (+' + dayEarned + ' 💰)' : '🎬 Удвоить выручку (За рекламу)';
+      renderShop(); shopScreen.classList.remove('hidden');
+    }
+
+    function renderShop() {
+      shopBalanceText.textContent = 'Баланс: 💰 ' + saveData.coins; shopGrid.innerHTML = '';
+      UPGRADE_DEFS.forEach(function(upg) {
+        var lvl = saveData.upgrades[upg.id] || 0, isMax = lvl >= upg.maxLevel, cost = Math.round(upg.baseCost * Math.pow(upg.costMult, lvl));
+        var card = document.createElement('div'); card.className = 'shop-item';
+        card.innerHTML = '<div class="shop-info"><h4>' + upg.name + ' (Ур. ' + lvl + '/' + upg.maxLevel + ')</h4><p>' + upg.desc + '</p></div>';
+        var btn = document.createElement('button'); btn.className = 'buy-btn';
+        if (isMax) { btn.textContent = 'МАКС'; btn.disabled = true; }
+        else {
+          btn.textContent = '💰 ' + cost; btn.disabled = saveData.coins < cost;
+          btn.onclick = function() {
+            if (saveData.coins >= cost) { saveData.coins -= cost; saveData.upgrades[upg.id] = lvl + 1; saveProgress(); playCoin(); haptic('light'); updateHud(); renderShop(); }
+          };
+        }
+        card.appendChild(btn); shopGrid.appendChild(card);
+      });
+    }
+
+    doubleRewardBtn.onclick = function() {
+      if (rewardDoubled || dayEarned <= 0) return;
+      showRewardAd(function() {
+        rewardDoubled = true; saveData.coins += dayEarned; dayEarned *= 2; saveProgress(); playCoin(); haptic('success');
+        dayEarnedEl.textContent = '💰 ' + dayEarned + ' (x2!)'; doubleRewardBtn.disabled = true; doubleRewardBtn.textContent = '✔ Выручка удвоена!';
+        updateHud(); renderShop();
+      });
+    };
+
+    nextDayBtn.onclick = function() {
+      saveData.day++; saveProgress();
+      if (saveData.day % 3 === 0) showInterAd(startShift); else startShift();
+    };
+    startBtn.onclick = startShift;
+
+    var lastTime = performance.now();
+    function update(dt) {
+      if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+      if (tableFlashAlpha > 0) tableFlashAlpha = Math.max(0, tableFlashAlpha - dt * 1.4);
+      if (gameState !== 'PLAYING') return;
+      shiftTimer -= dt;
+      if (shiftTimer <= 10 && shiftTimer > 0) { var s = Math.ceil(shiftTimer); if (s < lastTickSecond) { lastTickSecond = s; playTick(); } }
+      if (shiftTimer <= 0) { shiftTimer = 0; updateHud(); endShift(); return; }
+      updateHud();
+
+      if (currentCustomer) {
+        currentCustomer.enterAnim = Math.min(1, currentCustomer.enterAnim + dt * 4);
+        currentCustomer.patience -= dt;
+        if (currentCustomer.patience <= 0) { playErr(); haptic('error'); comboStreak = 0; addText(width * 0.5, customerZoneY, 'Клиент ушёл злым! 😡', '#ff5252'); spawnCustomer(); }
+      }
+      var speed = 115 + (saveData.day - 1) * 16;
+      beltOffset = (beltOffset + speed * dt) % 40; beltSpawnTimer -= dt;
+      if (beltSpawnTimer <= 0 && !beltItems.some(function(it) { return it.x < 55; })) { spawnBeltItem(); beltSpawnTimer = Math.max(0.65, 1.35 - (saveData.day - 1) * 0.08); }
+      for (var i = beltItems.length - 1; i >= 0; i--) { beltItems[i].x += speed * dt; if (beltItems[i].x > width + 50) beltItems.splice(i, 1); }
+      for (var j = flyingItems.length - 1; j >= 0; j--) { flyingItems[j].p += dt * 5.5; if (flyingItems[j].p >= 1) flyingItems.splice(j, 1); }
+      for (var k = floatingTexts.length - 1; k >= 0; k--) { floatingTexts[k].y -= 45 * dt; floatingTexts[k].life -= dt; if (floatingTexts[k].life <= 0) floatingTexts.splice(k, 1); }
+    }
+
+    function rRect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+
+    function draw() {
+      ctx.save();
+      if (shakeTime > 0) { var m = shakeTime * 22; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+      var bg = ctx.createLinearGradient(0, 0, 0, height);
+      bg.addColorStop(0, '#120b2e'); bg.addColorStop(0.5, '#1e1245'); bg.addColorStop(1, '#0d0821');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, width, height);
+
+      ctx.textAlign = 'center'; ctx.font = '900 18px sans-serif'; ctx.fillStyle = 'rgba(255,0,127,0.25)';
+      ctx.fillText('★ ШАУРМА 24/7 ★', width * 0.5, 68);
+
+      if (currentCustomer && gameState === 'PLAYING') {
+        var cx = width * 0.5, cy = customerZoneY, sc = 0.8 + currentCustomer.enterAnim * 0.2;
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+        ctx.font = '68px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(currentCustomer.emoji, -95, -8);
+        ctx.font = '700 13px sans-serif'; ctx.fillStyle = '#b39ddb'; ctx.fillText(currentCustomer.title, -95, 36);
+
+        var bx = -35, by = -45, bw = Math.min(width * 0.58, 225), bh = 74;
+        ctx.fillStyle = 'rgba(255,255,255,0.95)'; rRect(bx, by, bw, bh, 16); ctx.fill();
+        var rat = Math.max(0, currentCustomer.patience / currentCustomer.maxPatience);
+        ctx.fillStyle = 'rgba(0,0,0,0.4)'; rRect(bx, by + bh + 6, bw, 8, 4); ctx.fill();
+        ctx.fillStyle = rat > 0.5 ? '#00e676' : rat > 0.25 ? '#ffea00' : '#ff1744'; rRect(bx, by + bh + 6, bw * rat, 8, 4); ctx.fill();
+
+        var tmp = assembled.slice(), sw = bw / currentCustomer.order.length;
+        ctx.font = '32px sans-serif';
+        currentCustomer.order.forEach(function(id, idx) {
+          var ing = INGREDIENTS.find(function(i) { return i.id === id; });
+          var ix = bx + sw * (idx + 0.5), iy = by + bh * 0.52, fi = tmp.indexOf(id);
+          if (fi !== -1) {
+            tmp.splice(fi, 1); ctx.globalAlpha = 0.3; ctx.fillText(ing.emoji, ix, iy); ctx.globalAlpha = 1;
+            ctx.font = '900 18px sans-serif'; ctx.fillStyle = '#00c853'; ctx.fillText('✔', ix + 10, iy + 12); ctx.font = '32px sans-serif';
+          } else { ctx.globalAlpha = 1; ctx.fillText(ing.emoji, ix, iy); }
+        });
+        ctx.restore();
+      }
+      ctx.fillStyle = '#2d1e4a'; ctx.strokeStyle = isOrderComplete() ? '#00e676' : hasWrong() ? '#ff5252' : '#ffab00'; ctx.lineWidth = isOrderComplete() ? 4 : 2.5;
+      rRect(tableRect.x, tableRect.y, tableRect.w, tableRect.h, 22); ctx.fill(); ctx.stroke();
+      if (tableFlashAlpha > 0 && tableFlashColor) { ctx.fillStyle = tableFlashColor; ctx.globalAlpha = tableFlashAlpha; rRect(tableRect.x, tableRect.y, tableRect.w, tableRect.h, 22); ctx.fill(); ctx.globalAlpha = 1; }
+
+      var boardW = tableRect.w * 0.82, boardH = tableRect.h * 0.68;
+      ctx.fillStyle = '#4e342e'; rRect(tableRect.x + (tableRect.w - boardW) / 2, tableRect.y + (tableRect.h - boardH) / 2, boardW, boardH, 14); ctx.fill();
+
+      var midX = tableRect.x + tableRect.w * 0.5, midY = tableRect.y + tableRect.h * 0.52;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (assembled.length === 0) { ctx.font = '600 14px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText('Свайпай ингредиенты сюда ⬆️', midX, midY); }
+      else if (isOrderComplete()) {
+        ctx.font = '64px sans-serif'; ctx.fillText('🌯', midX, midY - 6);
+        ctx.font = '800 13px sans-serif'; ctx.fillStyle = '#00e676'; ctx.fillText('СВАЙП ВВЕРХ ОТДАТЬ ⬆️', midX, tableRect.y + tableRect.h - 14);
+      } else {
+        var sp = Math.min(44, (boardW - 40) / Math.max(1, assembled.length)), sx = midX - ((assembled.length - 1) * sp) / 2;
+        ctx.font = '44px sans-serif';
+        assembled.forEach(function(id, idx) { var ing = INGREDIENTS.find(function(i) { return i.id === id; }); ctx.fillText(ing.emoji, sx + idx * sp, midY); });
+      }
+
+      ctx.fillStyle = '#18142b'; ctx.fillRect(beltRect.x, beltRect.y, beltRect.w, beltRect.h);
+      ctx.fillStyle = '#00e5ff'; ctx.fillRect(0, beltRect.y, width, 3); ctx.fillRect(0, beltRect.y + beltRect.h - 3, width, 3);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 3;
+      for (var x = -40 + beltOffset; x < width + 40; x += 40) { ctx.beginPath(); ctx.moveTo(x, beltRect.y + 6); ctx.lineTo(x + 16, beltRect.y + beltRect.h / 2); ctx.lineTo(x, beltRect.y + beltRect.h - 6); ctx.stroke(); }
+
+      for (var i = 0; i < beltItems.length; i++) {
+        var it = beltItems[i];
+        ctx.fillStyle = it.isTrash ? 'rgba(255,23,68,0.25)' : 'rgba(255,255,255,0.1)';
+        ctx.beginPath(); ctx.arc(it.x, it.y, it.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '44px sans-serif'; ctx.fillText(it.emoji, it.x, it.y + 2);
+      }
+      for (var j = 0; j < flyingItems.length; j++) {
+        var f = flyingItems[j]; ctx.font = '44px sans-serif';
+        ctx.fillText(f.emoji, f.x + (f.tx - f.x) * f.p, f.y + (f.ty - f.y) * f.p - Math.sin(f.p * Math.PI) * 45);
+      }
+      for (var k = 0; k < floatingTexts.length; k++) {
+        var ft = floatingTexts[k]; ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+        ctx.font = '900 18px sans-serif'; ctx.strokeStyle = '#090517'; ctx.lineWidth = 4; ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+
+    function loop(now) { var dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now; update(dt); draw(); requestAnimationFrame(loop); }
+    updateHud(); requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
