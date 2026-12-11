@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ночной Шаурма-Экспресс</title>
-  <!-- Официальный скрипт Telegram Mini Apps -->
   <script src="https://telegram.org"></script>
-  <!-- Официальный скрипт рекламной сети AdsGram -->
   <script src="https://adsgram.ai"></script>
   <style>
     * {
@@ -82,7 +80,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at top, rgba(35, 20, 75, 0.95) 0%, rgba(11, 7, 25, 0.99) 100%);
+      background: radial-gradient(circle at top, rgba(35, 20, 75, 0.96) 0%, rgba(11, 7, 25, 0.99) 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -90,6 +88,7 @@
       padding: 24px 16px 32px;
       z-index: 20;
       overflow-y: auto;
+      touch-action: pan-y;
     }
 
     .hidden {
@@ -185,11 +184,6 @@
       gap: 10px;
     }
 
-    .shop-item.stars-item {
-      border-color: rgba(255, 215, 64, 0.55);
-      background: linear-gradient(90deg, rgba(45, 28, 82, 0.95), rgba(66, 39, 10, 0.45));
-    }
-
     .shop-info h4 {
       font-size: 14px;
       color: #fff;
@@ -214,12 +208,6 @@
       box-shadow: 0 3px 0 #007e33;
     }
 
-    .buy-btn.star-btn {
-      background: linear-gradient(180deg, #ffd740 0%, #ffab00 100%);
-      color: #261400;
-      box-shadow: 0 3px 0 #ff6f00;
-    }
-
     .buy-btn:disabled {
       background: #455a64;
       color: #90a4ae;
@@ -231,7 +219,7 @@
       background: linear-gradient(180deg, #ff4081 0%, #c51162 100%);
       border: none;
       border-radius: 50px;
-      padding: 15px 36px;
+      padding: 16px 36px;
       font-size: 18px;
       font-weight: 900;
       color: #fff;
@@ -242,7 +230,11 @@
       width: 100%;
       max-width: 360px;
       margin-top: 6px;
+      position: relative;
+      z-index: 25;
     }
+
+    .btn-main:active { transform: translateY(3px); }
 
     .btn-reward {
       background: linear-gradient(180deg, #ffd740 0%, #ffab00 100%);
@@ -257,6 +249,8 @@
       width: 100%;
       max-width: 360px;
       margin-bottom: 8px;
+      position: relative;
+      z-index: 25;
     }
 
     .btn-invite {
@@ -272,6 +266,8 @@
       width: 100%;
       max-width: 360px;
       margin-bottom: 10px;
+      position: relative;
+      z-index: 25;
     }
 
     .btn-reward:disabled { opacity: 0.5; cursor: default; }
@@ -315,8 +311,8 @@
       <p>↔️ <b>Свайп вбок по столу</b> — выбросить испорченный заказ.</p>
     </div>
 
-    <button class="btn-invite" id="invite-start-btn">👥 Позвать друга (+300 💰)</button>
-    <button class="btn-main" id="start-btn">Начать смену</button>
+    <button type="button" class="btn-invite" id="invite-start-btn">👥 Позвать друга (+300 💰)</button>
+    <button type="button" class="btn-main" id="start-btn">Начать смену</button>
   </div>
 
   <!-- Экран итогов дня и магазина -->
@@ -329,16 +325,13 @@
       <div class="summary-row"><span>Обслужено клиентов:</span><span id="day-served">0</span></div>
     </div>
 
-    <button class="btn-reward" id="double-reward-btn">🎬 Удвоить выручку (За рекламу)</button>
-    <button class="btn-invite" id="invite-shop-btn">👥 Позвать друга (+300 💰)</button>
+    <button type="button" class="btn-reward" id="double-reward-btn">🎬 Удвоить выручку (За рекламу)</button>
+    <button type="button" class="btn-invite" id="invite-shop-btn">👥 Позвать друга (+300 💰)</button>
 
-    <div class="section-label">⭐ Бонусы за Telegram Stars</div>
-    <div class="shop-grid" id="stars-grid"></div>
-
-    <div class="section-label">🛠️ Улучшения ларька (за монеты)</div>
+    <div class="section-label">🛠️ Улучшения ларька</div>
     <div class="shop-grid" id="shop-grid"></div>
 
-    <button class="btn-main" id="next-day-btn">Следующий день</button>
+    <button type="button" class="btn-main" id="next-day-btn">Следующий день</button>
   </div>
 
   <!-- Оверлей загрузки/рекламы -->
@@ -351,65 +344,63 @@
   <canvas id="gameCanvas"></canvas>
 
   <script>
-    // ==================== НАСТРОЙКИ ИНТЕГРАЦИИ (ВПИШИТЕ СВОИ ID ИЗ ADSGRAM) ====================
+    // ==================== НАСТРОЙКИ ADSGRAM ====================
     const CONFIG = {
       BOT_USERNAME: 'shawarma_night_bot',
-      ADSGRAM_REWARD_BLOCK_ID: '64881',       // Впишите ID блока Rewarded (например: '1234')
-      ADSGRAM_INTERSTITIAL_ID: ' int-64882',       // Впишите ID блока Interstitial (например: 'int-1234')
-      BACKEND_API_URL: ''                // Для оплаты в Stars (можно оставить пустым)
+      ADSGRAM_REWARD_BLOCK_ID: '64881',     // Впишите ваш ID блока Rewarded внутрь кавычек
+      ADSGRAM_INTERSTITIAL_ID: ' int-64882'      // Впишите ваш ID блока Interstitial внутрь кавычек
     };
 
-    // Инициализация Telegram WebApp
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     if (tg) {
-      tg.ready();
-      tg.expand();
-if (tg.setHeaderColor) tg.setHeaderColor('#0d091f');
-if (tg.setBackgroundColor) tg.setBackgroundColor('#0d091f');
-const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-if (user && user.first_name) {
-document.getElementById('welcome-user').textContent = Привет, ${user.first_name}! Смена 60 сек;
-}
-}
-function haptic(type = 'light') {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#0d091f');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#0d091f');
+        const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (user && user.first_name) {
+          document.getElementById('welcome-user').textContent = `Привет, ${user.first_name}! Смена 60 сек`;
+        }
+      } catch (e) {}
+    }
+
+    function haptic(type = 'light') {
+try {
 if (tg && tg.HapticFeedback) {
-if (type === 'error' || type === 'success') {
-tg.HapticFeedback.notificationOccurred(type);
-} else {
-tg.HapticFeedback.impactOccurred(type);
+if (type === 'error' || type === 'success') tg.HapticFeedback.notificationOccurred(type);
+else tg.HapticFeedback.impactOccurred(type);
 }
+} catch (e) {}
 }
-}
-// ==================== МЕНЕДЖЕР РЕКЛАМЫ (AdsGram + Fallback) ====================
+// ==================== РЕКЛАМА ====================
 const AdManager = {
 rewardController: null,
 interstitialController: null,
 init() {
+try {
 if (window.Adsgram) {
 if (CONFIG.ADSGRAM_REWARD_BLOCK_ID) {
-this.rewardController = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_REWARD_BLOCK_ID });
+this.rewardController = window.Adsgram.init({ blockId: String(CONFIG.ADSGRAM_REWARD_BLOCK_ID) });
 }
 if (CONFIG.ADSGRAM_INTERSTITIAL_ID) {
-this.interstitialController = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_INTERSTITIAL_ID });
+this.interstitialController = window.Adsgram.init({ blockId: String(CONFIG.ADSGRAM_INTERSTITIAL_ID) });
 }
 }
+} catch (e) {}
 },
 showRewarded(onRewarded) {
 if (this.rewardController) {
 this.rewardController.show().then((res) => {
-if (res.done) onRewarded();
+if (res && res.done) onRewarded();
 }).catch(() => {
-if (tg) tg.showAlert('Реклама временно недоступна, попробуйте позже.');
+if (tg) tg.showAlert('Реклама пока не загрузилась, попробуйте через минуту.');
 });
 } else {
-this._showMockOverlay('Тест рекламы за награду...', () => onRewarded());
+this._showMockOverlay('Тестовый просмотр рекламы...', () => onRewarded());
 }
 },
 showInterstitial(onClosed) {
-if (saveData.noAds) {
-onClosed();
-return;
-}
 if (this.interstitialController) {
 this.interstitialController.show().finally(() => onClosed());
 } else {
@@ -419,59 +410,18 @@ this._showMockOverlay('Рекламная пауза...', () => onClosed());
 _showMockOverlay(title, cb) {
 const ov = document.getElementById('ad-overlay');
 document.getElementById('ad-title').textContent = title;
-document.getElementById('ad-desc').textContent = 'Впишите ADSGRAM_BLOCK_ID для реальных выплат';
+document.getElementById('ad-desc').textContent = 'Награда начислится через пару секунд...';
 ov.classList.remove('hidden');
 setTimeout(() => {
 ov.classList.add('hidden');
 cb();
-}, 1600);
+}, 1500);
 }
 };
 AdManager.init();
-// ==================== ОПЛАТА В TELEGRAM STARS ====================
-async function buyWithStars(productId) {
-if (!tg) {
-alert('Оплата в Telegram Stars работает при запуске внутри Telegram!');
-return;
-}
-if (!CONFIG.BACKEND_API_URL) {
-tg.showAlert('Оплата Stars требует запущенный сервер. Сейчас активна монетизация через рекламу AdsGram!');
-return;
-}
-try {
-const userId = tg.initDataUnsafe?.user?.id || 0;
-const resp = await fetch(${CONFIG.BACKEND_API_URL}/create-invoice, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ user_id: userId, product_id: productId })
-});
-const data = await resp.json();
-if (!data.invoice_link) {
-tg.showAlert('Не удалось создать счёт. Проверьте сервер.');
-return;
-}
-tg.openInvoice(data.invoice_link, (status) => {
-if (status === 'paid') {
-haptic('success');
-if (productId === 'coins_pack') {
-saveData.coins += 1000;
-tg.showAlert('Оплата прошла! Начислено +1000 💰');
-} else if (productId === 'no_ads') {
-saveData.noAds = true;
-tg.showAlert('Принудительная реклама отключена навсегда! 🎉');
-}
-saveProgress();
-updateHud();
-renderShop();
-}
-});
-} catch (err) {
-tg.showAlert('Ошибка соединения с сервером оплаты.');
-}
-}
-// ==================== РЕФЕРАЛЬНАЯ СИСТЕМА ====================
+// ==================== РЕФЕРАЛЫ ====================
 function inviteFriend() {
-const userId = tg?.initDataUnsafe?.user?.id || 'guest';
+const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 'guest';
 const shareUrl = https://t.me{CONFIG.BOT_USERNAME}?start=ref_${userId};
 const text = encodeURIComponent('🌯 Зацени «Ночной Шаурма-Экспресс»! Сможешь выдержать ночную смену?');
 if (tg) {
@@ -490,14 +440,17 @@ if (tg) tg.showAlert('Бонус +300 💰 за приглашение друг�
 }
 document.getElementById('invite-start-btn').addEventListener('click', inviteFriend);
 document.getElementById('invite-shop-btn').addEventListener('click', inviteFriend);
-// ==================== ЗВУКОВОЙ ДВИЖОК (Web Audio API) ====================
+// ==================== ЗВУК ====================
 let audioCtx = null;
 function initAudio() {
+try {
 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 if (audioCtx.state === 'suspended') audioCtx.resume();
+} catch (e) {}
 }
 function playTone(type, f1, f2, dur, vol = 0.2, delay = 0) {
 if (!audioCtx) return;
+try {
 const now = audioCtx.currentTime + delay;
 const osc = audioCtx.createOscillator();
 const gain = audioCtx.createGain();
@@ -510,6 +463,7 @@ osc.connect(gain);
 gain.connect(audioCtx.destination);
 osc.start(now);
 osc.stop(now + dur);
+} catch (e) {}
 }
 const playPlopSound = () => playTone('sine', 240, 520, 0.1, 0.25);
 const playTrashSound = () => playTone('triangle', 320, 110, 0.14, 0.2);
@@ -518,7 +472,7 @@ const playTickSound = () => playTone('sine', 880, null, 0.05, 0.12);
 const playCoinSound = () => {
 [587.33, 880, 1174.66].forEach((f, i) => playTone('sine', f, null, 0.22, 0.2, i * 0.07));
 };
-// ==================== ДАННЫЕ ИГРЫ И СОХРАНЕНИЯ ====================
+// ==================== СОХРАНЕНИЯ И ДАННЫЕ ====================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const hudDay = document.getElementById('day-pill');
@@ -531,7 +485,6 @@ const dayEarnedEl = document.getElementById('day-earned');
 const dayServedEl = document.getElementById('day-served');
 const doubleRewardBtn = document.getElementById('double-reward-btn');
 const shopGrid = document.getElementById('shop-grid');
-const starsGrid = document.getElementById('stars-grid');
 const nextDayBtn = document.getElementById('next-day-btn');
 const startBtn = document.getElementById('start-btn');
 const INGREDIENTS = [
@@ -565,15 +518,16 @@ const UPGRADE_DEFS = [
 let saveData = {
 coins: 0,
 day: 1,
-noAds: false,
 upgrades: { sign: 0, patience: 0, conveyor: 0, autoLavash: 0 }
 };
 try {
-const saved = JSON.parse(localStorage.getItem('shawarma_express_tg_v1'));
+const saved = JSON.parse(localStorage.getItem('shawarma_express_tg_v2'));
 if (saved) saveData = { ...saveData, ...saved, upgrades: { ...saveData.upgrades, ...(saved.upgrades || {}) } };
 } catch (e) {}
 function saveProgress() {
-localStorage.setItem('shawarma_express_tg_v1', JSON.stringify(saveData));
+try {
+localStorage.setItem('shawarma_express_tg_v2', JSON.stringify(saveData));
+} catch (e) {}
 }
 // ==================== ГЕОМЕТРИЯ ЭКРАНА ====================
 let width = 0, height = 0, dpr = 1;
@@ -596,7 +550,7 @@ beltRect = { x: 0, y: height - beltH - 18, w: width, h: beltH };
 }
 window.addEventListener('resize', resize);
 resize();
-// ==================== ИГРОВАЯ ЛОГИКА ====================
+// ==================== ИГРОВОЙ ПРОЦЕСС ====================
 let gameState = 'MENU';
 let shiftTimer = 60, lastTickSecond = 11;
 let dayEarned = 0, dayServed = 0, comboStreak = 0, rewardDoubled = false;
@@ -798,28 +752,6 @@ shopScreen.classList.remove('hidden');
 }
 function renderShop() {
 shopBalanceText.textContent = Баланс: 💰 ${saveData.coins};
-// 1. Товары за Telegram Stars
-starsGrid.innerHTML = '';
-const starProducts = [
-{ id: 'coins_pack', name: '💰 Мешок монет (+1000)', desc: 'Быстрая прокачка ларька', stars: 25, bought: false },
-{ id: 'no_ads', name: '🚫 Без принудительной рекламы', desc: 'Убирает рекламу между сменами', stars: 50, bought: saveData.noAds }
-];
-starProducts.forEach(sp => {
-const card = document.createElement('div');
-card.className = 'shop-item stars-item';
-card.innerHTML = <div class="shop-info"><h4>${sp.name}</h4><p>${sp.desc}</p></div>;
-const btn = document.createElement('button');
-btn.className = 'buy-btn star-btn';
-if (sp.bought) {
-btn.textContent = 'КУПЛЕНО'; btn.disabled = true;
-} else {
-btn.textContent = ⭐ ${sp.stars};
-btn.onclick = () => buyWithStars(sp.id);
-}
-card.appendChild(btn);
-starsGrid.appendChild(card);
-});
-// 2. Обычные улучшения за игровые монеты
 shopGrid.innerHTML = '';
 UPGRADE_DEFS.forEach(upg => {
 const lvl = saveData.upgrades[upg.id] || 0;
@@ -912,7 +844,12 @@ if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
 }
 }
 function drawRoundRect(x, y, w, h, r) {
-ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+ctx.beginPath();
+if (ctx.roundRect) {
+ctx.roundRect(x, y, w, h, r);
+} else {
+ctx.rect(x, y, w, h);
+}
 }
 function draw() {
 ctx.save();
