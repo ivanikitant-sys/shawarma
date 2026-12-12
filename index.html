@@ -54,6 +54,7 @@
       <p>🌯 <b>Свайп вверх по столу</b> — отдать готовую шаурму.</p>
       <p>↔️ <b>Свайп вбок по столу</b> — очистить испорченный заказ.</p>
     </div>
+    <button type="button" class="btn-reward" id="start-ad-btn">🎬 Бонус +100 💰 (За рекламу)</button>
     <button type="button" class="btn-invite" id="invite-start-btn">👥 Позвать друга (+300 💰)</button>
     <button type="button" class="btn-main" id="start-btn">Начать смену</button>
   </div>
@@ -85,10 +86,9 @@
       var s = document.createElement('script');
       s.src = src; s.onload = cb; document.head.appendChild(s);
     }
-    var tg = null, rewardCtrl = null, interCtrl = null;
+    var tg = null, rewardCtrl = null;
     var BOT_USERNAME = 'shawarma_night_bot';
-    var REWARD_ID = '64881';
-    var INTER_ID = 'int-64882';
+    var REWARD_ID = 'ВАШ_НОВЫЙ_ID_БЛОКА';
 
     loadExt('https://' + 'telegram.org/js/telegram-web-app.js', function() {
       tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
@@ -105,9 +105,8 @@
 
     loadExt('https://' + 'sad.adsgram.ai/js/sad.min.js', function() {
       try {
-        if (window.Adsgram) {
-          if (REWARD_ID) rewardCtrl = window.Adsgram.init({ blockId: REWARD_ID });
-          if (INTER_ID) interCtrl = window.Adsgram.init({ blockId: INTER_ID });
+        if (window.Adsgram && REWARD_ID) {
+          rewardCtrl = window.Adsgram.init({ blockId: REWARD_ID });
         }
       } catch (e) {}
     });
@@ -122,21 +121,15 @@
     }
 
     function showRewardAd(cb) {
-      if (rewardCtrl) {
-        rewardCtrl.show().then(function(r) { if (r && r.done) cb(); }).catch(function() { if (tg) tg.showAlert('Реклама пока не загрузилась.'); });
-      } else { mockAd('Загрузка рекламы...', cb); }
-    }
-
-    function showInterAd(cb) {
-      if (interCtrl) { interCtrl.show().finally(function() { cb(); }); }
-      else { mockAd('Рекламная пауза...', cb); }
-    }
-
-    function mockAd(title, cb) {
-      var ov = document.getElementById('ad-overlay');
-      document.getElementById('ad-title').textContent = title;
-      ov.classList.remove('hidden');
-      setTimeout(function() { ov.classList.add('hidden'); cb(); }, 1500);
+      if (!rewardCtrl) {
+        if (tg) tg.showAlert('Реклама загружается, попробуйте через пару секунд.');
+        return;
+      }
+      rewardCtrl.show().then(function(r) {
+        if (r && r.done) cb();
+      }).catch(function() {
+        if (tg) tg.showAlert('Нет доступных объявлений. Попробуйте позже.');
+      });
     }
     function inviteFriend() {
       var uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 'guest';
@@ -406,10 +399,19 @@
       });
     };
 
+       document.getElementById('start-ad-btn').onclick = function() {
+      showRewardAd(function() {
+        saveData.coins += 100; saveProgress(); playCoin(); haptic('success');
+        updateHud();
+        if (tg) tg.showAlert('Вы получили +100 💰 за просмотр рекламы!');
+      });
+    };
+
     nextDayBtn.onclick = function() {
       saveData.day++; saveProgress();
-      if (saveData.day % 3 === 0) showInterAd(startShift); else startShift();
+      startShift();
     };
+
     startBtn.onclick = startShift;
 
     var lastTime = performance.now();
